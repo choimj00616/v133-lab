@@ -1,0 +1,615 @@
+{
+ "classification": {
+  "v133_seq_liq_flip_burst_g15_10": {
+   "dup": "exact",
+   "entry_overlap": 1.0,
+   "fill_overlap": 1.0
+  },
+  "v133_seq_liq_flip_burst_g15_11": {
+   "dup": "exact",
+   "entry_overlap": 1.0,
+   "fill_overlap": 1.0
+  },
+  "v133_seq_liq_flip_burst_g15_12": {
+   "dup": "exact",
+   "entry_overlap": 1.0,
+   "fill_overlap": 1.0
+  },
+  "v133_seq_liq_flip_burst_g15_13": {
+   "dup": "exact",
+   "entry_overlap": 1.0,
+   "fill_overlap": 1.0
+  },
+  "v133_seq_liq_flip_burst_g15_14": {
+   "dup": "exact",
+   "entry_overlap": 1.0,
+   "fill_overlap": 1.0
+  },
+  "v133_seq_liq_flip_burst_g15_15": {
+   "dup": "near",
+   "entry_overlap": 0.8008,
+   "fill_overlap": 0.7092
+  },
+  "v133_seq_liq_flip_burst_g15_17": {
+   "dup": "exact",
+   "entry_overlap": 1.0,
+   "fill_overlap": 1.0
+  },
+  "v133_seq_liq_flip_burst_g15_18": {
+   "dup": "exact",
+   "entry_overlap": 1.0,
+   "fill_overlap": 1.0
+  },
+  "v133_seq_liq_flip_burst_g15_2": {
+   "dup": "exact",
+   "entry_overlap": 1.0,
+   "fill_overlap": 1.0
+  },
+  "v133_seq_liq_flip_burst_g15_23": {
+   "dup": "near",
+   "entry_overlap": 0.936,
+   "fill_overlap": 0.884
+  },
+  "v133_seq_liq_flip_burst_g15_3": {
+   "dup": "weak",
+   "entry_overlap": 0.564,
+   "fill_overlap": 0.204
+  },
+  "v133_seq_liq_flip_burst_g15_4": {
+   "dup": "exact",
+   "entry_overlap": 1.0,
+   "fill_overlap": 1.0
+  },
+  "v133_seq_liq_flip_burst_g15_5": {
+   "dup": "near",
+   "entry_overlap": 0.9363,
+   "fill_overlap": 0.9363
+  },
+  "v133_seq_liq_flip_burst_g15_6": {
+   "dup": "near",
+   "entry_overlap": 0.8247,
+   "fill_overlap": 0.7251
+  },
+  "v133_seq_liq_flip_burst_g15_8": {
+   "dup": "near",
+   "entry_overlap": 0.9243,
+   "fill_overlap": 0.9243
+  },
+  "v133_seq_liq_flip_burst_g15_9": {
+   "dup": "exact",
+   "entry_overlap": 1.0,
+   "fill_overlap": 1.0
+  }
+ },
+ "db": "/opt/v133_evo/db/arena.sqlite",
+ "generated_at": "2026-11-20T10:54:17+09:00",
+ "generated_ms": 1795139657035,
+ "keep": "v133_seq_liq_flip_burst_g15",
+ "retire_targets": [
+  "v133_seq_liq_flip_burst_g15_10",
+  "v133_seq_liq_flip_burst_g15_11",
+  "v133_seq_liq_flip_burst_g15_12",
+  "v133_seq_liq_flip_burst_g15_13",
+  "v133_seq_liq_flip_burst_g15_14",
+  "v133_seq_liq_flip_burst_g15_15",
+  "v133_seq_liq_flip_burst_g15_17",
+  "v133_seq_liq_flip_burst_g15_18",
+  "v133_seq_liq_flip_burst_g15_2",
+  "v133_seq_liq_flip_burst_g15_23",
+  "v133_seq_liq_flip_burst_g15_3",
+  "v133_seq_liq_flip_burst_g15_4",
+  "v133_seq_liq_flip_burst_g15_5",
+  "v133_seq_liq_flip_burst_g15_6",
+  "v133_seq_liq_flip_burst_g15_8",
+  "v133_seq_liq_flip_burst_g15_9"
+ ],
+ "rows": [
+  {
+   "created_at": "2026-11-14 21:04:54",
+   "family": "v133_ext_src",
+   "generation": 15,
+   "name": "v133_seq_liq_flip_burst_g15",
+   "note": "mutated gen15 replay exp -2.34 bps",
+   "params": "{\"cool\": 125, \"hold\": 425, \"max_spread\": 14.930966138543367, \"min_conf\": 0.1248, \"mode\": \"sequence\", \"scope\": \"all\", \"seq_confirm\": \"vp,key_levels\", \"seq_first\": \"atropos,ob_walls\", \"seq_flip\": 0, \"seq_window_sec\": 300, \"sl\": 45, \"sources\": \"alt_hexagon,echo,vp\", \"tp\": 51.34196558963388, \"trail_give\": 15}",
+   "parent": "v133_seq_liq_flip_g14_5",
+   "scope": "all",
+   "stats_24h": {
+    "gross": -3.6413,
+    "hold": 363.0497,
+    "n": 251,
+    "net": -14.6413,
+    "sl": 52,
+    "usd": -36.7497
+   },
+   "stats_7d": {
+    "gross": -4.5933,
+    "hold": 332.5963,
+    "n": 1305,
+    "net": -15.5933,
+    "sl": 354,
+    "usd": -203.4929
+   },
+   "status": "candidate"
+  },
+  {
+   "created_at": "2026-11-14 21:04:54",
+   "dup": "exact",
+   "entry_overlap": 1.0,
+   "family": "v133_ext_src",
+   "fill_overlap": 1.0,
+   "generation": 15,
+   "name": "v133_seq_liq_flip_burst_g15_10",
+   "note": "mutated gen15 replay exp -2.34 bps",
+   "params": "{\"cool\": 125, \"hold\": 425, \"max_spread\": 14.930966138543367, \"min_conf\": 0.1104, \"mode\": \"sequence\", \"scope\": \"all\", \"seq_confirm\": \"vp,key_levels\", \"seq_first\": \"atropos,ob_walls\", \"seq_flip\": 0, \"seq_window_sec\": 300, \"sl\": 45, \"sources\": \"alt_hexagon,echo,vp\", \"tp\": 51.34196558963388, \"trail_give\": 15}",
+   "parent": "v133_seq_liq_flip_g14_5",
+   "scope": "all",
+   "stats_24h": {
+    "gross": -3.6413,
+    "hold": 363.0497,
+    "n": 251,
+    "net": -14.6413,
+    "sl": 52,
+    "usd": -36.7497
+   },
+   "stats_7d": {
+    "gross": -4.5933,
+    "hold": 332.5963,
+    "n": 1305,
+    "net": -15.5933,
+    "sl": 354,
+    "usd": -203.4929
+   },
+   "status": "candidate"
+  },
+  {
+   "created_at": "2026-11-14 21:04:54",
+   "dup": "exact",
+   "entry_overlap": 1.0,
+   "family": "v133_ext_src",
+   "fill_overlap": 1.0,
+   "generation": 15,
+   "name": "v133_seq_liq_flip_burst_g15_11",
+   "note": "mutated gen15 replay exp -2.34 bps",
+   "params": "{\"cool\": 125, \"hold\": 425, \"max_spread\": 14.930966138543367, \"min_conf\": 0.12, \"mode\": \"sequence\", \"scope\": \"all\", \"seq_confirm\": \"vp,key_levels\", \"seq_first\": \"atropos,ob_walls\", \"seq_flip\": 0, \"seq_window_sec\": 300, \"sl\": 45, \"sources\": \"alt_hexagon,echo,vp,panterra\", \"tp\": 51.34196558963388, \"trail_give\": 15}",
+   "parent": "v133_seq_liq_flip_g14_5",
+   "scope": "all",
+   "stats_24h": {
+    "gross": -3.6413,
+    "hold": 363.0497,
+    "n": 251,
+    "net": -14.6413,
+    "sl": 52,
+    "usd": -36.7497
+   },
+   "stats_7d": {
+    "gross": -4.5933,
+    "hold": 332.5963,
+    "n": 1305,
+    "net": -15.5933,
+    "sl": 354,
+    "usd": -203.4929
+   },
+   "status": "candidate"
+  },
+  {
+   "created_at": "2026-11-14 21:04:54",
+   "dup": "exact",
+   "entry_overlap": 1.0,
+   "family": "v133_ext_src",
+   "fill_overlap": 1.0,
+   "generation": 15,
+   "name": "v133_seq_liq_flip_burst_g15_12",
+   "note": "mutated gen15 replay exp -2.34 bps",
+   "params": "{\"cool\": 125, \"hold\": 425, \"max_spread\": 14.930966138543367, \"min_conf\": 0.1152, \"mode\": \"sequence\", \"scope\": \"all\", \"seq_confirm\": \"vp,key_levels\", \"seq_first\": \"atropos,ob_walls\", \"seq_flip\": 0, \"seq_window_sec\": 300, \"sl\": 45, \"sources\": \"alt_hexagon,echo,vp\", \"tp\": 51.34196558963388, \"trail_give\": 15}",
+   "parent": "v133_seq_liq_flip_g14_5",
+   "scope": "all",
+   "stats_24h": {
+    "gross": -3.6413,
+    "hold": 363.0497,
+    "n": 251,
+    "net": -14.6413,
+    "sl": 52,
+    "usd": -36.7497
+   },
+   "stats_7d": {
+    "gross": -4.5933,
+    "hold": 332.5963,
+    "n": 1305,
+    "net": -15.5933,
+    "sl": 354,
+    "usd": -203.4929
+   },
+   "status": "candidate"
+  },
+  {
+   "created_at": "2026-11-14 21:04:54",
+   "dup": "exact",
+   "entry_overlap": 1.0,
+   "family": "v133_ext_src",
+   "fill_overlap": 1.0,
+   "generation": 15,
+   "name": "v133_seq_liq_flip_burst_g15_13",
+   "note": "mutated gen15 replay exp -2.34 bps",
+   "params": "{\"cool\": 125, \"hold\": 425, \"max_spread\": 13.736488847459897, \"min_conf\": 0.12, \"mode\": \"sequence\", \"scope\": \"all\", \"seq_confirm\": \"vp,key_levels\", \"seq_first\": \"atropos,ob_walls\", \"seq_flip\": 0, \"seq_window_sec\": 300, \"sl\": 45, \"sources\": \"alt_hexagon,echo,vp\", \"tp\": 51.34196558963388, \"trail_give\": 15}",
+   "parent": "v133_seq_liq_flip_g14_5",
+   "scope": "all",
+   "stats_24h": {
+    "gross": -3.6413,
+    "hold": 363.0497,
+    "n": 251,
+    "net": -14.6413,
+    "sl": 52,
+    "usd": -36.7497
+   },
+   "stats_7d": {
+    "gross": -4.5933,
+    "hold": 332.5963,
+    "n": 1305,
+    "net": -15.5933,
+    "sl": 354,
+    "usd": -203.4929
+   },
+   "status": "candidate"
+  },
+  {
+   "created_at": "2026-11-14 21:04:54",
+   "dup": "exact",
+   "entry_overlap": 1.0,
+   "family": "v133_ext_src",
+   "fill_overlap": 1.0,
+   "generation": 15,
+   "name": "v133_seq_liq_flip_burst_g15_14",
+   "note": "mutated gen15 replay exp -2.34 bps",
+   "params": "{\"cool\": 125, \"hold\": 425, \"max_spread\": 14.930966138543367, \"min_conf\": 0.1032, \"mode\": \"sequence\", \"scope\": \"all\", \"seq_confirm\": \"vp,key_levels\", \"seq_first\": \"atropos,ob_walls\", \"seq_flip\": 0, \"seq_window_sec\": 300, \"sl\": 45, \"sources\": \"alt_hexagon,echo,vp\", \"tp\": 51.34196558963388, \"trail_give\": 15}",
+   "parent": "v133_seq_liq_flip_g14_5",
+   "scope": "all",
+   "stats_24h": {
+    "gross": -3.6413,
+    "hold": 363.0497,
+    "n": 251,
+    "net": -14.6413,
+    "sl": 52,
+    "usd": -36.7497
+   },
+   "stats_7d": {
+    "gross": -4.5933,
+    "hold": 332.5963,
+    "n": 1305,
+    "net": -15.5933,
+    "sl": 354,
+    "usd": -203.4929
+   },
+   "status": "candidate"
+  },
+  {
+   "created_at": "2026-11-14 21:04:54",
+   "dup": "near",
+   "entry_overlap": 0.8008,
+   "family": "v133_ext_src",
+   "fill_overlap": 0.7092,
+   "generation": 15,
+   "name": "v133_seq_liq_flip_burst_g15_15",
+   "note": "mutated gen15 replay exp -2.38 bps",
+   "params": "{\"cool\": 125, \"hold\": 425, \"max_spread\": 14.930966138543367, \"min_conf\": 0.12, \"mode\": \"sequence\", \"scope\": \"all\", \"seq_confirm\": \"vp,key_levels\", \"seq_first\": \"atropos,ob_walls\", \"seq_flip\": 0, \"seq_window_sec\": 300, \"sl\": 45, \"sources\": \"alt_hexagon,echo,vp\", \"tp\": 44.154090407085135, \"trail_give\": 15}",
+   "parent": "v133_seq_liq_flip_g14_5",
+   "scope": "all",
+   "stats_24h": {
+    "gross": -2.8227,
+    "hold": 347.7156,
+    "n": 251,
+    "net": -13.8227,
+    "sl": 52,
+    "usd": -34.6949
+   },
+   "stats_7d": {
+    "gross": -4.1929,
+    "hold": 321.972,
+    "n": 1305,
+    "net": -15.1929,
+    "sl": 348,
+    "usd": -198.2673
+   },
+   "status": "candidate"
+  },
+  {
+   "created_at": "2026-11-14 21:04:54",
+   "dup": "exact",
+   "entry_overlap": 1.0,
+   "family": "v133_ext_src",
+   "fill_overlap": 1.0,
+   "generation": 15,
+   "name": "v133_seq_liq_flip_burst_g15_17",
+   "note": "mutated gen15 replay exp -2.34 bps",
+   "params": "{\"cool\": 125, \"hold\": 425, \"max_spread\": 14.930966138543367, \"min_conf\": 0.12, \"mode\": \"sequence\", \"scope\": \"all\", \"seq_confirm\": \"vp,key_levels\", \"seq_first\": \"atropos,ob_walls\", \"seq_flip\": 0, \"seq_window_sec\": 300, \"sl\": 45, \"sources\": \"atropos,echo,vp\", \"tp\": 51.34196558963388, \"trail_give\": 15}",
+   "parent": "v133_seq_liq_flip_g14_5",
+   "scope": "all",
+   "stats_24h": {
+    "gross": -3.6413,
+    "hold": 363.0497,
+    "n": 251,
+    "net": -14.6413,
+    "sl": 52,
+    "usd": -36.7497
+   },
+   "stats_7d": {
+    "gross": -4.5933,
+    "hold": 332.5963,
+    "n": 1305,
+    "net": -15.5933,
+    "sl": 354,
+    "usd": -203.4929
+   },
+   "status": "candidate"
+  },
+  {
+   "created_at": "2026-11-14 21:04:54",
+   "dup": "exact",
+   "entry_overlap": 1.0,
+   "family": "v133_ext_src",
+   "fill_overlap": 1.0,
+   "generation": 15,
+   "name": "v133_seq_liq_flip_burst_g15_18",
+   "note": "mutated gen15 replay exp -2.34 bps",
+   "params": "{\"cool\": 125, \"hold\": 425, \"max_spread\": 12.840630879147295, \"min_conf\": 0.12, \"mode\": \"sequence\", \"scope\": \"all\", \"seq_confirm\": \"vp,key_levels\", \"seq_first\": \"atropos,ob_walls\", \"seq_flip\": 0, \"seq_window_sec\": 300, \"sl\": 45, \"sources\": \"alt_hexagon,echo,vp\", \"tp\": 51.34196558963388, \"trail_give\": 15}",
+   "parent": "v133_seq_liq_flip_g14_5",
+   "scope": "all",
+   "stats_24h": {
+    "gross": -3.6413,
+    "hold": 363.0497,
+    "n": 251,
+    "net": -14.6413,
+    "sl": 52,
+    "usd": -36.7497
+   },
+   "stats_7d": {
+    "gross": -4.5933,
+    "hold": 332.5963,
+    "n": 1305,
+    "net": -15.5933,
+    "sl": 354,
+    "usd": -203.4929
+   },
+   "status": "candidate"
+  },
+  {
+   "created_at": "2026-11-14 21:04:54",
+   "dup": "exact",
+   "entry_overlap": 1.0,
+   "family": "v133_ext_src",
+   "fill_overlap": 1.0,
+   "generation": 15,
+   "name": "v133_seq_liq_flip_burst_g15_2",
+   "note": "mutated gen15 replay exp -2.34 bps",
+   "params": "{\"cool\": 125, \"hold\": 425, \"max_spread\": 14.333727493001632, \"min_conf\": 0.12, \"mode\": \"sequence\", \"scope\": \"all\", \"seq_confirm\": \"vp,key_levels\", \"seq_first\": \"atropos,ob_walls\", \"seq_flip\": 0, \"seq_window_sec\": 300, \"sl\": 45, \"sources\": \"alt_hexagon,echo,vp\", \"tp\": 51.34196558963388, \"trail_give\": 15}",
+   "parent": "v133_seq_liq_flip_g14_5",
+   "scope": "all",
+   "stats_24h": {
+    "gross": -3.6413,
+    "hold": 363.0497,
+    "n": 251,
+    "net": -14.6413,
+    "sl": 52,
+    "usd": -36.7497
+   },
+   "stats_7d": {
+    "gross": -4.5933,
+    "hold": 332.5963,
+    "n": 1305,
+    "net": -15.5933,
+    "sl": 354,
+    "usd": -203.4929
+   },
+   "status": "candidate"
+  },
+  {
+   "created_at": "2026-11-14 21:04:54",
+   "dup": "near",
+   "entry_overlap": 0.936,
+   "family": "v133_ext_src",
+   "fill_overlap": 0.884,
+   "generation": 15,
+   "name": "v133_seq_liq_flip_burst_g15_23",
+   "note": "mutated gen15 replay exp -1.66 bps",
+   "params": "{\"cool\": 125, \"hold\": 425, \"max_spread\": 14.930966138543367, \"min_conf\": 0.12, \"mode\": \"sequence\", \"scope\": \"all\", \"seq_confirm\": \"vp,key_levels\", \"seq_first\": \"atropos,ob_walls\", \"seq_flip\": 0, \"seq_window_sec\": 300, \"sl\": 45, \"sources\": \"alt_hexagon,echo,vp\", \"tp\": 49.288286966048524, \"trail_give\": 15}",
+   "parent": "v133_seq_liq_flip_g14_5",
+   "scope": "all",
+   "stats_24h": {
+    "gross": -4.3282,
+    "hold": 359.9369,
+    "n": 250,
+    "net": -15.3282,
+    "sl": 54,
+    "usd": -38.3205
+   },
+   "stats_7d": {
+    "gross": -4.8727,
+    "hold": 329.3241,
+    "n": 1304,
+    "net": -15.8727,
+    "sl": 360,
+    "usd": -206.98
+   },
+   "status": "candidate"
+  },
+  {
+   "created_at": "2026-11-14 21:04:54",
+   "dup": "weak",
+   "entry_overlap": 0.564,
+   "family": "v133_ext_src",
+   "fill_overlap": 0.204,
+   "generation": 15,
+   "name": "v133_seq_liq_flip_burst_g15_3",
+   "note": "mutated gen15 replay exp -2.04 bps",
+   "params": "{\"cool\": 125, \"hold\": 442, \"max_spread\": 14.930966138543367, \"min_conf\": 0.12, \"mode\": \"sequence\", \"scope\": \"all\", \"seq_confirm\": \"vp,key_levels\", \"seq_first\": \"atropos,ob_walls\", \"seq_flip\": 0, \"seq_window_sec\": 300, \"sl\": 45, \"sources\": \"alt_hexagon,echo,vp\", \"tp\": 51.34196558963388, \"trail_give\": 15}",
+   "parent": "v133_seq_liq_flip_g14_5",
+   "scope": "all",
+   "stats_24h": {
+    "gross": -3.6854,
+    "hold": 378.2859,
+    "n": 250,
+    "net": -14.6854,
+    "sl": 48,
+    "usd": -36.7136
+   },
+   "stats_7d": {
+    "gross": -4.1995,
+    "hold": 344.0102,
+    "n": 1304,
+    "net": -15.1995,
+    "sl": 353,
+    "usd": -198.2011
+   },
+   "status": "candidate"
+  },
+  {
+   "created_at": "2026-11-14 21:04:54",
+   "dup": "exact",
+   "entry_overlap": 1.0,
+   "family": "v133_ext_src",
+   "fill_overlap": 1.0,
+   "generation": 15,
+   "name": "v133_seq_liq_flip_burst_g15_4",
+   "note": "mutated gen15 replay exp -2.34 bps",
+   "params": "{\"cool\": 125, \"hold\": 425, \"max_spread\": 14.930966138543367, \"min_conf\": 0.12, \"mode\": \"sequence\", \"scope\": \"all\", \"seq_confirm\": \"vp,key_levels\", \"seq_first\": \"atropos,ob_walls\", \"seq_flip\": 0, \"seq_window_sec\": 300, \"sl\": 45, \"sources\": \"alt_hexagon,echo\", \"tp\": 51.34196558963388, \"trail_give\": 15}",
+   "parent": "v133_seq_liq_flip_g14_5",
+   "scope": "all",
+   "stats_24h": {
+    "gross": -3.6413,
+    "hold": 363.0497,
+    "n": 251,
+    "net": -14.6413,
+    "sl": 52,
+    "usd": -36.7497
+   },
+   "stats_7d": {
+    "gross": -4.5933,
+    "hold": 332.5963,
+    "n": 1305,
+    "net": -15.5933,
+    "sl": 354,
+    "usd": -203.4929
+   },
+   "status": "candidate"
+  },
+  {
+   "created_at": "2026-11-14 21:04:54",
+   "dup": "near",
+   "entry_overlap": 0.9363,
+   "family": "v133_ext_src",
+   "fill_overlap": 0.9363,
+   "generation": 15,
+   "name": "v133_seq_liq_flip_burst_g15_5",
+   "note": "mutated gen15 replay exp -1.89 bps",
+   "params": "{\"cool\": 115, \"hold\": 425, \"max_spread\": 14.930966138543367, \"min_conf\": 0.12, \"mode\": \"sequence\", \"scope\": \"all\", \"seq_confirm\": \"vp,key_levels\", \"seq_first\": \"atropos,ob_walls\", \"seq_flip\": 0, \"seq_window_sec\": 300, \"sl\": 45, \"sources\": \"alt_hexagon,echo,vp\", \"tp\": 51.34196558963388, \"trail_give\": 15}",
+   "parent": "v133_seq_liq_flip_g14_5",
+   "scope": "all",
+   "stats_24h": {
+    "gross": -3.3382,
+    "hold": 360.6023,
+    "n": 251,
+    "net": -14.3382,
+    "sl": 51,
+    "usd": -35.989
+   },
+   "stats_7d": {
+    "gross": -4.3802,
+    "hold": 330.8397,
+    "n": 1305,
+    "net": -15.3802,
+    "sl": 351,
+    "usd": -200.7111
+   },
+   "status": "candidate"
+  },
+  {
+   "created_at": "2026-11-14 21:04:54",
+   "dup": "near",
+   "entry_overlap": 0.8247,
+   "family": "v133_ext_src",
+   "fill_overlap": 0.7251,
+   "generation": 15,
+   "name": "v133_seq_liq_flip_burst_g15_6",
+   "note": "mutated gen15 replay exp -3.14 bps",
+   "params": "{\"cool\": 125, \"hold\": 425, \"max_spread\": 14.930966138543367, \"min_conf\": 0.12, \"mode\": \"sequence\", \"scope\": \"all\", \"seq_confirm\": \"vp,key_levels\", \"seq_first\": \"atropos,ob_walls\", \"seq_flip\": 0, \"seq_window_sec\": 300, \"sl\": 43, \"sources\": \"alt_hexagon,echo,vp\", \"tp\": 51.34196558963388, \"trail_give\": 15}",
+   "parent": "v133_seq_liq_flip_g14_5",
+   "scope": "all",
+   "stats_24h": {
+    "gross": -2.9499,
+    "hold": 359.6749,
+    "n": 251,
+    "net": -13.9499,
+    "sl": 56,
+    "usd": -35.0141
+   },
+   "stats_7d": {
+    "gross": -4.3825,
+    "hold": 326.3,
+    "n": 1306,
+    "net": -15.3825,
+    "sl": 378,
+    "usd": -200.8952
+   },
+   "status": "candidate"
+  },
+  {
+   "created_at": "2026-11-14 21:04:54",
+   "dup": "near",
+   "entry_overlap": 0.9243,
+   "family": "v133_ext_src",
+   "fill_overlap": 0.9243,
+   "generation": 15,
+   "name": "v133_seq_liq_flip_burst_g15_8",
+   "note": "mutated gen15 replay exp -2.22 bps",
+   "params": "{\"cool\": 130, \"hold\": 425, \"max_spread\": 14.930966138543367, \"min_conf\": 0.12, \"mode\": \"sequence\", \"scope\": \"all\", \"seq_confirm\": \"vp,key_levels\", \"seq_first\": \"atropos,ob_walls\", \"seq_flip\": 0, \"seq_window_sec\": 300, \"sl\": 45, \"sources\": \"alt_hexagon,echo,vp\", \"tp\": 51.34196558963388, \"trail_give\": 15}",
+   "parent": "v133_seq_liq_flip_g14_5",
+   "scope": "all",
+   "stats_24h": {
+    "gross": -3.8956,
+    "hold": 362.1171,
+    "n": 251,
+    "net": -14.8956,
+    "sl": 51,
+    "usd": -37.388
+   },
+   "stats_7d": {
+    "gross": -4.4036,
+    "hold": 331.1284,
+    "n": 1305,
+    "net": -15.4036,
+    "sl": 352,
+    "usd": -201.0165
+   },
+   "status": "candidate"
+  },
+  {
+   "created_at": "2026-11-14 21:04:54",
+   "dup": "exact",
+   "entry_overlap": 1.0,
+   "family": "v133_ext_src",
+   "fill_overlap": 1.0,
+   "generation": 15,
+   "name": "v133_seq_liq_flip_burst_g15_9",
+   "note": "mutated gen15 replay exp -2.34 bps",
+   "params": "{\"cool\": 125, \"hold\": 425, \"max_spread\": 14.930966138543367, \"min_conf\": 0.1296, \"mode\": \"sequence\", \"scope\": \"all\", \"seq_confirm\": \"vp,key_levels\", \"seq_first\": \"atropos,ob_walls\", \"seq_flip\": 0, \"seq_window_sec\": 300, \"sl\": 45, \"sources\": \"alt_hexagon,echo,vp\", \"tp\": 51.34196558963388, \"trail_give\": 15}",
+   "parent": "v133_seq_liq_flip_g14_5",
+   "scope": "all",
+   "stats_24h": {
+    "gross": -3.6413,
+    "hold": 363.0497,
+    "n": 251,
+    "net": -14.6413,
+    "sl": 52,
+    "usd": -36.7497
+   },
+   "stats_7d": {
+    "gross": -4.5933,
+    "hold": 332.5963,
+    "n": 1305,
+    "net": -15.5933,
+    "sl": 354,
+    "usd": -203.4929
+   },
+   "status": "candidate"
+  }
+ ]
+}

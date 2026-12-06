@@ -1,0 +1,26 @@
+{
+ "date": "2026-11-18",
+ "db": {
+  "V1": {
+   "best_mean": 3.3202,
+   "cycles": 48,
+   "dN_mean": 5020.5417,
+   "dedup": 0,
+   "dur_mean": 1261.1594,
+   "gate_v3_sum": null,
+   "gates": 144,
+   "gen_hi": 129,
+   "gen_lo": 82,
+   "n_errors": 0,
+   "n_new": 2283,
+   "n_prom": 0,
+   "rho_mean": 0.8604,
+   "v3_pass": null
+  }
+ },
+ "gate_verdicts": {
+  "V1": {
+   "gated_out": 144
+  }
+ }
+}

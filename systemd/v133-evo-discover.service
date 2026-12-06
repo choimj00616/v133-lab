@@ -1,0 +1,55 @@
+[Unit]
+Description=V133 EVO 축1 - offline alpha discovery (paper only, reads tick history)
+After=network-online.target
+Wants=network-online.target
+# failure -> alert through the board/Telegram relay (ops/healthcheck.py --unit-failed)
+OnFailure=v133-evo-alert@%n.service
+
+[Service]
+Type=oneshot
+# --- hardening (WP-H1 / audit I6) -------------------------------------------------------------
+User=v133evo
+Group=v133
+UMask=0002
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+ProtectClock=true
+ProtectHostname=true
+RestrictSUIDSGID=true
+RestrictRealtime=true
+RestrictNamespaces=true
+LockPersonality=true
+SystemCallArchitectures=native
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+# code (src/ analysis/ deploy/ ops/ venv/) stays read-only for the service user; only these may be written:
+ReadWritePaths=/opt/v133_evo/db /opt/v133_evo/state /opt/v133_evo/data /opt/v133_evo/logs /opt/v133_evo/reports /opt/v133_evo/cache
+# src/ is not writable -> keep bytecode / JIT caches out of it
+Environment=PYTHONPYCACHEPREFIX=/opt/v133_evo/cache/pyc
+Environment=NUMBA_CACHE_DIR=/opt/v133_evo/cache/numba
+Environment=MPLCONFIGDIR=/opt/v133_evo/cache/mpl
+Environment=HOME=/opt/v133_evo/cache/home
+# OOM killer order: negative = protected (collector/arena), positive = first victim (batch jobs)
+OOMScoreAdjust=800
+WorkingDirectory=/opt/v133_evo/src
+Environment=PYTHONUNBUFFERED=1
+Environment=TZ=Asia/Seoul
+ExecStart=/opt/v133_evo/venv/bin/python /opt/v133_evo/src/discover.py --workers 6
+# isolated from the live arena: lowest priority, idle I/O, 6 cores max, 14 GB cap
+Nice=19
+IOSchedulingClass=idle
+IOSchedulingPriority=7
+CPUQuota=600%
+MemoryHigh=12G
+MemoryMax=14G
+StandardOutput=append:/opt/v133_evo/logs/discover.out
+StandardError=append:/opt/v133_evo/logs/discover.err
+TimeoutStartSec=3600
+# NOT in v133-batch.slice on purpose: its MemoryMax exceeds the 22G slice cap. Timer is disabled; review memory before re-enabling (ops/MEMORY_BUDGET.md).

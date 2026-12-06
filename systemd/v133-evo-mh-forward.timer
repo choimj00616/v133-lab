@@ -1,0 +1,14 @@
+# SHIPPED DISABLED (WP-K): enable only after a spec is frozen (see the .service header and docs/FORWARD_LANE.md).
+[Unit]
+Description=V133 EVO mh forward lane - daily 06:33 KST (21:33 UTC: the 06:07 KST 4 h paper refresh already has the UTC day's last bar; off the :07/:12 paper, :10/:40 rr, :20 backfill, :50 null-bench slots)
+
+[Timer]
+OnCalendar=*-*-* 06:33:00 Asia/Seoul
+Persistent=true
+RandomizedDelaySec=30s
+FixedRandomDelay=true
+AccuracySec=1m
+Unit=v133-evo-mh-forward.service
+
+[Install]
+WantedBy=timers.target

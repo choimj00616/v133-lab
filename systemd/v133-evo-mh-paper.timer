@@ -1,0 +1,17 @@
+# LEGACY (superseded 2026-11-17 by v133-evo-mh-paper-4h.timer -> mh-paper@4h). Both fire at :07: NEVER enable both. Keep this one masked:
+#   systemctl mask v133-evo-mh-paper.timer
+# Conflicts= makes systemd stop the new timer if this one is ever started.
+[Unit]
+Conflicts=v133-evo-mh-paper-4h.timer
+Description=V133 EVO mh paper run 67 min after each 4 h UTC bar end (KST 02,06,10,14,18,22:07)
+
+[Timer]
+OnCalendar=*-*-* 02,06,10,14,18,22:07:00 Asia/Seoul
+Persistent=true
+RandomizedDelaySec=45s
+FixedRandomDelay=true
+AccuracySec=1m
+Unit=v133-evo-mh-paper.service
+
+[Install]
+WantedBy=timers.target

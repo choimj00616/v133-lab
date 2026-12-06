@@ -1,0 +1,14 @@
+
+[Unit]
+Description=V133 EVO null benchmark every 6 h (02:50, 08:50, 14:50, 20:50 KST)
+
+[Timer]
+OnCalendar=*-*-* 02,08,14,20:50:00 Asia/Seoul
+Persistent=true
+RandomizedDelaySec=300s
+FixedRandomDelay=true
+AccuracySec=1m
+Unit=v133-evo-nullbench.service
+
+[Install]
+WantedBy=timers.target

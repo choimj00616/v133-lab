@@ -1,0 +1,1 @@
+{"strategy": "CR_C2-01", "decision_ms": 1795795200000, "longs": [{"base": "ETH", "rank": 0.99}, {"base": "BNB", "rank": 0.97}, {"base": "AKE", "rank": 0.95}, {"base": "SOL", "rank": 0.93}], "shorts": [{"base": "BTC", "rank": 0.01}, {"base": "ARB", "rank": 0.03}, {"base": "BEAM", "rank": 0.05}, {"base": "DOGE", "rank": 0.07}], "n_universe": 100, "k": 8}

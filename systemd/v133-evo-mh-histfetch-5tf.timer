@@ -1,0 +1,13 @@
+[Unit]
+Description=V133 EVO mh - 5 m / 15 m kline refresh every 4 h at :20 KST (off the :07/:12 paper, :40 beta, :50 null-bench slots)
+
+[Timer]
+OnCalendar=*-*-* 01,05,09,13,17,21:20:00 Asia/Seoul
+Persistent=true
+RandomizedDelaySec=300s
+FixedRandomDelay=true
+AccuracySec=1m
+Unit=v133-evo-mh-histfetch-5tf.service
+
+[Install]
+WantedBy=timers.target

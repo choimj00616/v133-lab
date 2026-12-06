@@ -1,0 +1,14 @@
+# DISABLED on the server (2026-11-21 check). Do not `enable` without a review - see ops/README.md.
+[Unit]
+Description=V133 EVO evolution every 2 hours (00,02,04,...,22 KST)
+
+[Timer]
+OnCalendar=*-*-* 00,02,04,06,08,10,12,14,16,18,20,22:00:00 Asia/Seoul
+Persistent=true
+RandomizedDelaySec=300s
+FixedRandomDelay=true
+AccuracySec=1m
+Unit=v133-evo-evolve.service
+
+[Install]
+WantedBy=timers.target

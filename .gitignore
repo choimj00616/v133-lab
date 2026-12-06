@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+
+# lab v0 research data (parquet store, ledger); regenerated, never committed
+lab_data/
+
+# crypto lane store (lab.store_crypto); regenerated, never committed
+lab_data_crypto/
+
+# local AI-board runtime state (board, cursors, locks, relay offsets, telegram chat id)
+comms/
+state/comms_chat_id.json

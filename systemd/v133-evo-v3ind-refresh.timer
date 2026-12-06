@@ -1,0 +1,12 @@
+[Unit]
+Description=V133 EVO v3ind feature refresh - daily 01:55 and 13:55 KST (35 min before the 02:30/14:30 V3 lane, off the :10/:40 rr and :07/:12 paper slots)
+
+[Timer]
+OnCalendar=*-*-* 01:55:00 Asia/Seoul
+OnCalendar=*-*-* 13:55:00 Asia/Seoul
+AccuracySec=60s
+Persistent=false
+Unit=v133-evo-v3ind-refresh.service
+
+[Install]
+WantedBy=timers.target

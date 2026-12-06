@@ -1,0 +1,16 @@
+[Unit]
+Description=V133 EVO mh paper - 1 h lane, 12 min after the 4 h refresh (KST 02,06,10,14,18,22:12)
+
+[Timer]
+# kline_60 is only refreshed by the 4 h paper run (:07) and the daily histfetch (04:50), so this
+# instance runs with --skip-refresh right after each :07 refresh and books every 1 h bar that
+# closed since the previous run (paper.py walks all unrecorded bars, so nothing is skipped).
+OnCalendar=*-*-* 02,06,10,14,18,22:12:00 Asia/Seoul
+Persistent=true
+RandomizedDelaySec=45s
+FixedRandomDelay=true
+AccuracySec=1m
+Unit=v133-evo-mh-paper@1h.service
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,19 @@
+# Everything that is executed or parsed on the Ubuntu server must be LF in the working tree (a CRLF in a shell script or a hash
+# list breaks it: "bad interpreter", "^M" in paths). Added by WP-H1 review fixes.
+*.sh        text eol=lf
+*.py        text eol=lf
+*.service   text eol=lf
+*.timer     text eol=lf
+*.slice     text eol=lf
+*.conf      text eol=lf
+*.draft     text eol=lf
+*.orig      text eol=lf
+*.example   text eol=lf
+ops/*       text eol=lf
+deploy/*    text eol=lf
+systemd/**  text eol=lf
+reports/*sha256*.txt text eol=lf
+reports/*.sha256     text eol=lf
+
+# lab/: every file is hashed or parsed on the server (hypothesis list freeze, windows.json) -> LF everywhere.
+lab/**      text eol=lf

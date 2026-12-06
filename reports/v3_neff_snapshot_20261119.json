@@ -1,0 +1,123 @@
+{
+ "thresholds": {
+  "4h": {
+   "neff1000": {
+    "n_eff": 1000,
+    "sr0_ann": 1.5371328618964126,
+    "thr_ann": 2.3139048761746572
+   },
+   "neff_measured": {
+    "n_eff": 47777,
+    "sr0_ann": 1.9962479759497103,
+    "thr_ann": 2.773019990227955
+   },
+   "ho_thr_ann": 1.7368157431402544
+  },
+  "1h": {
+   "neff1000": {
+    "n_eff": 1000,
+    "sr0_ann": 1.5370546104207137,
+    "thr_ann": 2.3139848750854997
+   },
+   "neff_measured": {
+    "n_eff": 50767,
+    "sr0_ann": 2.002592086863684,
+    "thr_ann": 2.77952235152847
+   },
+   "ho_thr_ann": 1.7368157431402544
+  },
+  "1d": {
+   "neff1000": {
+    "n_eff": 1000,
+    "sr0_ann": 1.5375242986243183,
+    "thr_ann": 2.3146921203240596
+   },
+   "neff_measured": {
+    "n_eff": 55676,
+    "sr0_ann": 2.0129721384457495,
+    "thr_ann": 2.7901399601454906
+   },
+   "ho_thr_ann": 1.7368157431402544
+  }
+ },
+ "anchors": {
+  "1h_neff1000": {
+   "reported": 2.31,
+   "computed": 2.3139848750854997,
+   "diff": 0.003984875085499606
+  },
+  "4h_neff_measured": {
+   "reported": 2.77,
+   "computed": 2.773019990227955,
+   "diff": 0.0030199902279548496
+  },
+  "1h_neff_measured": {
+   "reported": 2.78,
+   "computed": 2.77952235152847,
+   "diff": -0.0004776484715298679
+  },
+  "1d_neff_measured": {
+   "reported": 2.79,
+   "computed": 2.7901399601454906,
+   "diff": 0.00013996014549055857
+  }
+ },
+ "metrics_unit": {
+  "4h": {
+   "sr": 34.550423692594585,
+   "expected": 34.550423692594585,
+   "ann_factor": 2190,
+   "n_unit": 1200,
+   "match": true
+  },
+  "1h": {
+   "sr": 14.07571044135521,
+   "expected": 14.07571044135521,
+   "ann_factor": 365.0,
+   "n_unit": 200,
+   "match": true
+  },
+  "1d": {
+   "sr": 14.075710441355211,
+   "expected": 14.075710441355211,
+   "ann_factor": 365,
+   "n_unit": 200,
+   "match": true
+  }
+ },
+ "clusters": {
+  "4h": {
+   "S": 160,
+   "K": 18,
+   "n_global_trials": 636235,
+   "n_eff": 71576.4375,
+   "mean_abs_corr": 0.5080037158505685,
+   "debate_K": 17,
+   "debate_n_eff": 47777,
+   "overlap_lo": 2322,
+   "overlap_hi": 12143
+  },
+  "1h": {
+   "S": 160,
+   "K": 18,
+   "n_global_trials": 636235,
+   "n_eff": 71576.4375,
+   "mean_abs_corr": 0.3803799448747074,
+   "debate_K": 18,
+   "debate_n_eff": 50767,
+   "overlap_lo": 19015,
+   "overlap_hi": 20652
+  },
+  "1d": {
+   "S": 160,
+   "K": 18,
+   "n_global_trials": 636235,
+   "n_eff": 71576.4375,
+   "mean_abs_corr": 0.3081771020720413,
+   "debate_K": 20,
+   "debate_n_eff": 55676,
+   "overlap_lo": 387,
+   "overlap_hi": 2023
+  }
+ }
+}

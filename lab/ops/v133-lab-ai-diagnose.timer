@@ -1,0 +1,10 @@
+[Unit]
+Description=v133 lab AI problem triage every 30 min (:17/:47)
+
+[Timer]
+OnCalendar=*-*-* *:17,47:00
+Persistent=false
+Unit=v133-lab-ai@diagnose.service
+
+[Install]
+WantedBy=timers.target

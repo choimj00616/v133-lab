@@ -1,0 +1,100 @@
+{
+ "at_kst": "2026-11-20 08:45:05",
+ "at_utc": "2026-11-19T23:45:05Z",
+ "steps": [
+  "v1_wal_checkpoint",
+  "backup",
+  "quick_check",
+  "transaction",
+  "hashes",
+  "state_links"
+ ],
+ "v1_wal_checkpoint": {
+  "busy": 0,
+  "log": 0,
+  "checkpointed": 0
+ },
+ "v1_bytes": 681861120,
+ "backup_bytes": 681861120,
+ "backup_sha256": "3fde2994fa30d139a748aa61c073252364b0ecc639a3fdcecb2657c46918237f",
+ "quick_check": "ok",
+ "before": {
+  "paper": 2529,
+  "paper_pos": 557,
+  "genomes": 922634,
+  "genomes_paper_1": 102,
+  "elite": 776,
+  "elite_ungated": 394
+ },
+ "transaction": {
+  "gated_ts_stamp": 1795131914,
+  "genomes_paper_reset": 102,
+  "elite_gated_stamped": 394
+ },
+ "v2_wal_checkpoint": {
+  "busy": 0,
+  "log": 0,
+  "checkpointed": 0
+ },
+ "journal_mode": "wal",
+ "after": {
+  "paper": 0,
+  "paper_pos": 0,
+  "genomes": 922634,
+  "genomes_paper_1": 0,
+  "elite": 776,
+  "elite_ungated": 0,
+  "genomes_gated": 2037
+ },
+ "lanes_genomes": {
+  "1d": 463743,
+  "4h": 342596,
+  "1h": 115349,
+  "15m": 513,
+  "5m": 433
+ },
+ "lanes_elite": {
+  "4h": 160,
+  "1h": 160,
+  "1d": 160,
+  "15m": 149,
+  "5m": 147
+ },
+ "lanes_gated": {
+  "4h": 703,
+  "1h": 697,
+  "1d": 341,
+  "15m": 149,
+  "5m": 147
+ },
+ "runs_max_gen": 195,
+ "gate_log_max_id": 1641,
+ "N_seed_genomes": 922634,
+ "db_v2_sha256": "1a721f40d1bcd38ab89e28bae60523f4c0428b3b195ae46b7288c572178ad5e2",
+ "db_v2_bytes": 681861120,
+ "state_v2": {
+  "dir": "/opt/v133_evo/state/mh_v2",
+  "links": {
+   "histfetch_status.json": {
+    "target": "/opt/v133_evo/state/histfetch_status.json",
+    "ok": true,
+    "islink": true
+   },
+   "histfetch_5tf_status.json": {
+    "target": "/opt/v133_evo/state/histfetch_5tf_status.json",
+    "ok": true,
+    "islink": true
+   },
+   "flowhist_status.json": {
+    "target": "/opt/v133_evo/state/flowhist_status.json",
+    "ok": true,
+    "islink": true
+   }
+  },
+  "entries": [
+   "flowhist_status.json",
+   "histfetch_5tf_status.json",
+   "histfetch_status.json"
+  ]
+ }
+}

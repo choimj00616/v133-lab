@@ -1,0 +1,79 @@
+# Claude Code Remote Control - UNPRIVILEGED variant (audit I1).  Replaces the root unit (kept as
+# pre-hardening rollback copy of that unit, not included in this public snapshot).
+#
+# What changed and why:
+#   * runs as the dedicated user v133agent (no sudo, not in any group that can write src/, systemd units or the DBs);
+#   * its working directory is a git CLONE (/var/lib/v133-agent/work) - /opt/v133_evo/src, /etc/systemd and the DBs are
+#     read-only for it at the OS level, so `acceptEdits` can only change the clone. Code reaches production only through
+#     the human review-and-apply step in ops/AGENT_WORKFLOW.md (git branch + approval, ops/apply_agent_branch.sh);
+#   * restart limits (the old unit had StartLimitIntervalSec=0 = unlimited) and OnFailure= alert;
+#   * secrets of the other services (/etc/v133-evo-*.env, backup/git keys) are made inaccessible to it.
+# One-time setup (as root): see ops/MIGRATION.md section "Remote-control agent". The CLI must be installed for v133agent
+# (HOME=/var/lib/v133-agent -> ~/.local/bin/claude) and logged in as that user; the old /root/.local/bin/claude is not used.
+[Unit]
+Description=Claude Code Remote Control (v133-evo) - unprivileged, works on a git clone only
+After=network-online.target
+Wants=network-online.target
+OnFailure=v133-evo-alert@%n.service
+StartLimitIntervalSec=900
+StartLimitBurst=5
+
+[Service]
+Type=simple
+User=v133agent
+Group=v133agent
+UMask=0027
+StateDirectory=v133-agent
+StateDirectoryMode=0750
+RuntimeDirectory=v133-evo-claude-remote
+RuntimeDirectoryMode=0700
+LogsDirectory=v133-evo-claude-remote
+WorkingDirectory=/var/lib/v133-agent/work
+Environment=HOME=/var/lib/v133-agent
+Environment=PATH=/var/lib/v133-agent/.local/bin:/usr/local/bin:/usr/bin:/bin
+Environment=TERM=xterm-256color
+# stdin is held open on a fifo: with a plain /dev/null the CLI read EOF and exited ~45s in.
+# stdout is the repainting status frame (goes to a size-capped file); stderr carries real errors.
+ExecStartPre=/bin/bash -c '[ -p /run/v133-evo-claude-remote/in.fifo ] || mkfifo -m 600 /run/v133-evo-claude-remote/in.fifo'
+ExecStart=/bin/bash -c 'exec /var/lib/v133-agent/.local/bin/claude remote-control --name v133-evo --permission-mode acceptEdits --spawn same-dir 0<>/run/v133-evo-claude-remote/in.fifo'
+Restart=on-failure
+RestartSec=30
+KillSignal=SIGINT
+TimeoutStopSec=20
+StandardOutput=append:/var/log/v133-evo-claude-remote/remote.log
+StandardError=journal
+
+# --- sandbox ---------------------------------------------------------------------------------------
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+ProtectClock=true
+ProtectHostname=true
+RestrictSUIDSGID=true
+RestrictRealtime=true
+RestrictNamespaces=true
+LockPersonality=true
+SystemCallArchitectures=native
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+# the ONLY writable place (plus the runtime/log dirs above): its own state dir containing the git clone
+# plus its board outbox (healthcheck.py validates and posts these as "[agent] ..."); everything else is read-only through ProtectSystem=strict
+ReadWritePaths=/var/lib/v133-agent /opt/v133_evo/comms/agent_outbox
+InaccessiblePaths=-/root -/etc/v133-evo-comms.env -/etc/v133-evo-ops.env -/var/lib/v133-backup -/var/lib/v133-gitkeys
+# resource limits: the agent is the first thing the OOM killer takes
+Slice=v133-batch.slice
+OOMScoreAdjust=800
+MemoryHigh=1536M
+MemoryMax=2G
+TasksMax=512
+CPUQuota=200%
+Nice=10
+
+[Install]
+WantedBy=multi-user.target

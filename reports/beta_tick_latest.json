@@ -1,0 +1,154 @@
+{
+ "generated_at": "2026-11-21T07:40:14.368831+00:00",
+ "window": "last 2 tick day(s)",
+ "families": [
+  {
+   "family": "funding_settle",
+   "n": 307,
+   "net": -19.27,
+   "gross": -8.3,
+   "bench": -2.9,
+   "alpha_tw": -5.4,
+   "alpha_cm": -5.23,
+   "ci_lo": -5.6,
+   "ci_hi": -4.9,
+   "clusters": 157,
+   "hold": 173.0
+  },
+  {
+   "family": "swing_atr",
+   "n": 1069,
+   "net": -18.51,
+   "gross": -7.5,
+   "bench": -1.8,
+   "alpha_tw": -5.66,
+   "alpha_cm": -5.58,
+   "ci_lo": -5.8,
+   "ci_hi": -5.3,
+   "clusters": 740,
+   "hold": 954.0
+  },
+  {
+   "family": "swing_break",
+   "n": 514,
+   "net": -14.93,
+   "gross": -3.9,
+   "bench": 0.9,
+   "alpha_tw": -4.81,
+   "alpha_cm": -4.55,
+   "ci_lo": -4.9,
+   "ci_hi": -4.2,
+   "clusters": 301,
+   "hold": 550.0
+  },
+  {
+   "family": "swing_flow",
+   "n": 671,
+   "net": -11.77,
+   "gross": -0.8,
+   "bench": 1.0,
+   "alpha_tw": -1.72,
+   "alpha_cm": -1.64,
+   "ci_lo": -1.8,
+   "ci_hi": -1.5,
+   "clusters": 279,
+   "hold": 896.0
+  },
+  {
+   "family": "v133_ext",
+   "n": 453,
+   "net": -10.67,
+   "gross": 0.3,
+   "bench": 2.0,
+   "alpha_tw": -1.65,
+   "alpha_cm": -1.65,
+   "ci_lo": -1.7,
+   "ci_hi": -1.6,
+   "clusters": 330,
+   "hold": 760.0
+  },
+  {
+   "family": "v133_ext_src",
+   "n": 1456,
+   "net": -8.36,
+   "gross": 2.6,
+   "bench": 6.1,
+   "alpha_tw": -3.48,
+   "alpha_cm": -3.64,
+   "ci_lo": -3.8,
+   "ci_hi": -3.5,
+   "clusters": 949,
+   "hold": 500.0
+  },
+  {
+   "family": "v133_swing",
+   "n": 5815,
+   "net": -11.08,
+   "gross": -0.1,
+   "bench": 3.8,
+   "alpha_tw": -3.9,
+   "alpha_cm": -3.97,
+   "ci_lo": -4.1,
+   "ci_hi": -3.9,
+   "clusters": 3355,
+   "hold": 832.0
+  },
+  {
+   "family": "v133_swing_mtf",
+   "n": 487,
+   "net": -14.06,
+   "gross": -3.1,
+   "bench": 0.9,
+   "alpha_tw": -3.99,
+   "alpha_cm": -3.97,
+   "ci_lo": -4.2,
+   "ci_hi": -3.7,
+   "clusters": 460,
+   "hold": 650.0
+  },
+  {
+   "family": "whale_burst",
+   "n": 639,
+   "net": -8.12,
+   "gross": 2.9,
+   "bench": 4.8,
+   "alpha_tw": -1.95,
+   "alpha_cm": -2.26,
+   "ci_lo": -2.5,
+   "ci_hi": -2.0,
+   "clusters": 197,
+   "hold": 257.0
+  }
+ ],
+ "v133_swing": {
+  "side=-1": {
+   "n": 4948,
+   "gross": 2.0,
+   "bench": 5.6,
+   "alpha_tw": -3.57,
+   "alpha_cm": -3.65,
+   "ci_lo": -3.7,
+   "ci_hi": -3.6
+  },
+  "side=+1": {
+   "n": 867,
+   "gross": -12.2,
+   "bench": -6.4,
+   "alpha_tw": -5.78,
+   "alpha_cm": -5.44,
+   "ci_lo": -5.7,
+   "ci_hi": -5.2
+  }
+ },
+ "pool": {
+  "n": 11494,
+  "gross": -0.82,
+  "bench": 2.93,
+  "alpha_tw": -3.75,
+  "alpha_cm": -4.11,
+  "ci_lo": -4.2,
+  "ci_hi": -4.0,
+  "cluster_mean_net": -12.86
+ },
+ "note": "alpha = gross_bps - side*(mid move over the hold); read-only measurement, not a ledger change"
+}

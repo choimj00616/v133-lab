@@ -1,0 +1,13 @@
+# Shared cap for all batch / research / maintenance jobs (audit I7).  Always-on services (collector, arena, feedrec,
+# feeder, l2rec, dashboard, comms) stay in system.slice and are protected by OOMScoreAdjust (negative) instead.
+# Values are a PROPOSAL: measure first (see ops/MEMORY_BUDGET.md) and tune MemoryHigh/MemoryMax, then daemon-reload.
+# MemoryHigh = soft limit (reclaim/throttle), MemoryMax = hard limit for the SUM of everything in the slice.
+[Unit]
+Description=V133 EVO batch jobs - shared memory cap (research, paper trackers, backfills, ops)
+
+[Slice]
+MemoryHigh=19G
+MemoryMax=22G
+CPUWeight=80
+IOWeight=60
+TasksMax=4096

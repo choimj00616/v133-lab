@@ -1,0 +1,91 @@
+{
+ "created_kst": "2026-11-19 04:25:03",
+ "created_utc": "2026-11-18T19:25:03Z",
+ "db": "/opt/v133_evo/db/mh.sqlite",
+ "kind": "gate_v3_neff_snapshot",
+ "lanes": {
+  "1d": {
+   "K": 18,
+   "S": 160,
+   "S_keys": 160,
+   "S_used": 160,
+   "S_used_for_window": 160,
+   "bars": 1636,
+   "dropped_nan": 0,
+   "dropped_sd": 0,
+   "keys_sha256": "694e497ff2fd851bcdd624f25e8addaa070fc4b53f4e3e4112085f040ad047f6",
+   "lane": "1d",
+   "mean_abs_corr": 0.30817710207204135,
+   "n_eff": 71576.4375,
+   "n_global_trials": 636235,
+   "status": "ok",
+   "thresholds": {
+    "den": 1.0,
+    "n_eff": 71576.4375,
+    "sr0_ann": 2.0393408390968357,
+    "t_eff_equal_T": true,
+    "thr_ann": 2.816508660796577
+   },
+   "window": [
+    387,
+    2023
+   ]
+  },
+  "1h": {
+   "K": 18,
+   "S": 160,
+   "S_keys": 160,
+   "S_used": 160,
+   "S_used_for_window": 160,
+   "bars": 1637,
+   "dropped_nan": 0,
+   "dropped_sd": 0,
+   "keys_sha256": "7e0a10b8bbe5556d45fc38290c5f9e2a45040412b418320aadb1b3a891ff656d",
+   "lane": "1h",
+   "mean_abs_corr": 0.38037994487470744,
+   "n_eff": 71576.4375,
+   "n_global_trials": 636235,
+   "status": "ok",
+   "thresholds": {
+    "den": 1.0,
+    "n_eff": 71576.4375,
+    "sr0_ann": 2.0387178542528823,
+    "t_eff_equal_T": true,
+    "thr_ann": 2.815648118917668
+   },
+   "window": [
+    19015,
+    20652
+   ]
+  },
+  "4h": {
+   "K": 18,
+   "S": 160,
+   "S_keys": 160,
+   "S_used": 160,
+   "S_used_for_window": 160,
+   "bars": 9821,
+   "dropped_nan": 0,
+   "dropped_sd": 0,
+   "keys_sha256": "dcc3880e8bf52dc75777d5220086ae757c7244c3cca9110242a81e538a6becfe",
+   "lane": "4h",
+   "mean_abs_corr": 0.5080037158505685,
+   "n_eff": 71576.4375,
+   "n_global_trials": 636235,
+   "status": "ok",
+   "thresholds": {
+    "den": 1.0,
+    "n_eff": 71576.4375,
+    "sr0_ann": 2.038821645412642,
+    "t_eff_equal_T": true,
+    "thr_ann": 2.8155936596908866
+   },
+   "window": [
+    2322,
+    12143
+   ]
+  }
+ },
+ "n_global_trials": 636235,
+ "spec": "analysis/v3_spec_ref.py"
+}

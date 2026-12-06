@@ -1,0 +1,273 @@
+{
+ "at": "2026-11-15T08:06:58.802569+00:00",
+ "hours": 6.0,
+ "grid": {
+  "tp_mult": [
+   0.8,
+   1.0,
+   1.25,
+   1.6
+  ],
+  "sl_ratio": [
+   0.5,
+   0.65,
+   0.8,
+   1.0
+  ],
+  "trail": [
+   0,
+   1
+  ],
+  "trail_frac": [
+   0.25,
+   0.45
+  ],
+  "hold_mult": [
+   0.5,
+   1.0,
+   2.0
+  ]
+ },
+ "by_family": {
+  "swing_flow": {
+   "n": 3,
+   "tp_median": 128.0,
+   "sl_median": 64.0,
+   "hold_median": 13260,
+   "sl_to_tp": 0.5,
+   "net_median_bps": 130.63,
+   "sl_share_median": 0.0
+  },
+  "whale_burst": {
+   "n": 3,
+   "tp_median": 97.71,
+   "sl_median": 93.36,
+   "hold_median": 1680,
+   "sl_to_tp": 0.955,
+   "net_median_bps": 19.83,
+   "sl_share_median": 0.167
+  },
+  "swing_atr": {
+   "n": 1,
+   "tp_median": 85.73,
+   "sl_median": 42.86,
+   "hold_median": 1460,
+   "sl_to_tp": 0.5,
+   "net_median_bps": 7.83,
+   "sl_share_median": 0.056
+  }
+ },
+ "global": {
+  "n": 7,
+  "tp_median": 106.62,
+  "sl_median": 64.0,
+  "hold_median": 1800,
+  "sl_to_tp": 0.6,
+  "net_median_bps": 20.94,
+  "sl_share_median": 0.071
+ },
+ "evidence": [
+  {
+   "name": "swing_flow_a",
+   "family": "swing_flow",
+   "tp": 128.0,
+   "sl": 64.0,
+   "hold": 7200,
+   "trail": 0,
+   "net_bps": 152.15,
+   "sl_share": 0.071,
+   "base_net_bps": 1.79,
+   "base_sl_share": 0.0,
+   "passes": true
+  },
+  {
+   "name": "swing_flow_a_g18_26",
+   "family": "swing_flow",
+   "tp": 128.0,
+   "sl": 64.0,
+   "hold": 13260,
+   "trail": 0,
+   "net_bps": 130.63,
+   "sl_share": 0.0,
+   "base_net_bps": 6.54,
+   "base_sl_share": 0.0,
+   "passes": true
+  },
+  {
+   "name": "swing_flow_a_g18_22",
+   "family": "swing_flow",
+   "tp": 128.0,
+   "sl": 64.0,
+   "hold": 14400,
+   "trail": 0,
+   "net_bps": 124.44,
+   "sl_share": 0.0,
+   "base_net_bps": 4.98,
+   "base_sl_share": 0.0,
+   "passes": true
+  },
+  {
+   "name": "cx_whale_burst_c_x_whale_burst_b_g18_21",
+   "family": "whale_burst",
+   "tp": 97.71,
+   "sl": 48.86,
+   "hold": 1800,
+   "trail": 0,
+   "net_bps": 20.94,
+   "sl_share": 0.417,
+   "base_net_bps": -0.03,
+   "base_sl_share": 0.0,
+   "passes": true
+  },
+  {
+   "name": "cx_whale_burst_c_x_whale_burst_b_g18_25",
+   "family": "whale_burst",
+   "tp": 93.36,
+   "sl": 93.36,
+   "hold": 1680,
+   "trail": 0,
+   "net_bps": 19.83,
+   "sl_share": 0.167,
+   "base_net_bps": 0.23,
+   "base_sl_share": 0.0,
+   "passes": true
+  },
+  {
+   "name": "cx_whale_burst_c_x_whale_burst_b_g17_21",
+   "family": "whale_burst",
+   "tp": 106.62,
+   "sl": 106.62,
+   "hold": 900,
+   "trail": 0,
+   "net_bps": 14.6,
+   "sl_share": 0.083,
+   "base_net_bps": -0.29,
+   "base_sl_share": 0.0,
+   "passes": true
+  },
+  {
+   "name": "swing_atr_c_burst_g17_11",
+   "family": "swing_atr",
+   "tp": 85.73,
+   "sl": 42.86,
+   "hold": 1460,
+   "trail": 0,
+   "net_bps": 7.83,
+   "sl_share": 0.056,
+   "base_net_bps": 2.04,
+   "base_sl_share": 0.077,
+   "passes": true
+  },
+  {
+   "name": "swing_atr_c_g18_17",
+   "family": "swing_atr",
+   "tp": 86.77,
+   "sl": 43.38,
+   "hold": 1460,
+   "trail": 1,
+   "net_bps": 4.63,
+   "sl_share": 0.0,
+   "base_net_bps": -27.83,
+   "base_sl_share": 0.0,
+   "passes": false
+  },
+  {
+   "name": "swing_atr_c_g18_18",
+   "family": "swing_atr",
+   "tp": 98.7,
+   "sl": 49.35,
+   "hold": 1460,
+   "trail": 1,
+   "net_bps": 0.86,
+   "sl_share": 0.0,
+   "base_net_bps": -36.19,
+   "base_sl_share": 0.0,
+   "passes": false
+  },
+  {
+   "name": "cx_v133_swing_cvd_x_v133_swing_mid_g14",
+   "family": "v133_swing",
+   "tp": 128.0,
+   "sl": 64.0,
+   "hold": 14400,
+   "trail": 0,
+   "net_bps": -8.19,
+   "sl_share": 0.333,
+   "base_net_bps": -41.65,
+   "base_sl_share": 0.294,
+   "passes": false
+  },
+  {
+   "name": "v133q2of_ltz_ow_kl_vp_g13_3",
+   "family": "v133_ext_src",
+   "tp": 185.41,
+   "sl": 92.7,
+   "hold": 1800,
+   "trail": 1,
+   "net_bps": -9.02,
+   "sl_share": 0.0,
+   "base_net_bps": -9.31,
+   "base_sl_share": 0.0,
+   "passes": false
+  },
+  {
+   "name": "cx_v133_swing_cvd_x_v133_swing_mid_g14_10",
+   "family": "v133_swing",
+   "tp": 128.0,
+   "sl": 64.0,
+   "hold": 7200,
+   "trail": 0,
+   "net_bps": -9.46,
+   "sl_share": 0.476,
+   "base_net_bps": -9.46,
+   "base_sl_share": 0.476,
+   "passes": false
+  },
+  {
+   "name": "v133and3_ec_bb_kl",
+   "family": "v133_ext_src",
+   "tp": 72.0,
+   "sl": 36.0,
+   "hold": 900,
+   "trail": 1,
+   "net_bps": -10.14,
+   "sl_share": 0.0,
+   "base_net_bps": -33.6,
+   "base_sl_share": 0.25,
+   "passes": false
+  },
+  {
+   "name": "v133_zone_b_g19_14",
+   "family": "v133_ext",
+   "tp": 113.1,
+   "sl": 113.1,
+   "hold": 1780,
+   "trail": 1,
+   "net_bps": -11.29,
+   "sl_share": 0.024,
+   "base_net_bps": -17.01,
+   "base_sl_share": 0.265,
+   "passes": false
+  },
+  {
+   "name": "cx_v133_swing_cvd_x_v133_swing_mid_g12_4",
+   "family": "v133_swing",
+   "tp": 112.06,
+   "sl": 56.03,
+   "hold": 12610,
+   "trail": 1,
+   "net_bps": -18.1,
+   "sl_share": 0.024,
+   "base_net_bps": -61.54,
+   "base_sl_share": 0.455,
+   "passes": false
+  }
+ ],
+ "tuned": 15,
+ "passing": 7,
+ "sl_share_pool": {
+  "before": 0.121,
+  "after": 0.11
+ },
+ "duration_s": 118.4
+}

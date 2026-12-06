@@ -1,0 +1,445 @@
+{
+ "generated": "2026-11-17 22:22:23",
+ "T": 5940,
+ "symbols": 319,
+ "window": [
+  1698796800000,
+  1784318400000
+ ],
+ "terms": {
+  "vprof_poc_dist": {
+   "cov": 0.4552382409958168,
+   "ic": {
+    "4h": {
+     "ic": -0.006640601049449485,
+     "t": -2.647966435424882,
+     "n": 5940,
+     "folds": [
+      -0.017703305652958086,
+      -0.0027212462352539995,
+      -0.0037273948900197014,
+      -0.005533952359498103,
+      -0.011287476825127107,
+      0.0011297696661600766
+     ],
+     "fold_pos": 1
+    },
+    "1d": {
+     "ic": 0.002625360618128245,
+     "t": 0.6246145582545016,
+     "n": 5940,
+     "folds": [
+      -0.02710840234861929,
+      0.0174126246737386,
+      0.010214871554544633,
+      -0.012533706404457492,
+      0.009977784633985621,
+      0.01778899159957739
+     ],
+     "fold_pos": 4
+    }
+   },
+   "max_abs_rho": 0.799,
+   "top_rho": [
+    [
+     "ret_6",
+     0.799
+    ],
+    [
+     "ret_3",
+     0.637
+    ],
+    [
+     "resid_6",
+     0.587
+    ],
+    [
+     "delev_6",
+     0.494
+    ],
+    [
+     "resid_3",
+     0.464
+    ],
+    [
+     "ret_18",
+     0.459
+    ],
+    [
+     "ret_1",
+     0.354
+    ],
+    [
+     "resid_18",
+     0.342
+    ]
+   ],
+   "n_base": 47,
+   "pit": [
+    {
+     "pit4_align": true,
+     "pit3_warmup_h": 5880.0,
+     "pit3_ok": true,
+     "pit1_trunc": true,
+     "pit2_future": true,
+     "ok": true
+    },
+    {
+     "pit4_align": true,
+     "pit3_warmup_h": 5880.0,
+     "pit3_ok": true,
+     "pit1_trunc": true,
+     "pit2_future": true,
+     "ok": true
+    },
+    {
+     "pit4_align": true,
+     "pit3_warmup_h": 5880.0,
+     "pit3_ok": true,
+     "pit1_trunc": true,
+     "pit2_future": true,
+     "ok": true
+    }
+   ],
+   "pit_pass": true,
+   "pass_t": false,
+   "pass_folds": true,
+   "pass_rho": false,
+   "pass_all": false,
+   "fold_pos_best": 5,
+   "ic_mag": 0.002625360618128245
+  },
+  "ltz1_dist": {
+   "cov": 0.4524334251606979,
+   "ic": {
+    "4h": {
+     "ic": -0.008982878194734962,
+     "t": -3.1739606258758575,
+     "n": 5940,
+     "folds": [
+      -0.019120049288592955,
+      -0.021501606574501047,
+      0.007995030939275359,
+      -0.003701047271641935,
+      -0.014332416295139448,
+      -0.003237180677809751
+     ],
+     "fold_pos": 1
+    },
+    "1d": {
+     "ic": -0.013658648280087858,
+     "t": -2.4537637753019155,
+     "n": 5940,
+     "folds": [
+      -0.032784300406889295,
+      -0.050425902926844776,
+      0.024835049132321766,
+      -0.0022729999637711327,
+      -0.01829480860010747,
+      -0.0030089269152362317
+     ],
+     "fold_pos": 1
+    }
+   },
+   "max_abs_rho": 0.777,
+   "top_rho": [
+    [
+     "ret_180",
+     0.777
+    ],
+    [
+     "ret_84",
+     0.72
+    ],
+    [
+     "ret_42",
+     0.582
+    ],
+    [
+     "resid_180",
+     0.582
+    ],
+    [
+     "resid_84",
+     0.515
+    ],
+    [
+     "updown_42",
+     0.421
+    ],
+    [
+     "prem_6",
+     0.406
+    ],
+    [
+     "resid_42",
+     0.402
+    ]
+   ],
+   "n_base": 47,
+   "pit": [
+    {
+     "pit4_align": true,
+     "pit3_warmup_h": 5880.0,
+     "pit3_ok": true,
+     "pit1_trunc": true,
+     "pit2_future": true,
+     "ok": true
+    },
+    {
+     "pit4_align": true,
+     "pit3_warmup_h": 5880.0,
+     "pit3_ok": true,
+     "pit1_trunc": true,
+     "pit2_future": true,
+     "ok": true
+    },
+    {
+     "pit4_align": true,
+     "pit3_warmup_h": 5880.0,
+     "pit3_ok": true,
+     "pit1_trunc": true,
+     "pit2_future": true,
+     "ok": true
+    }
+   ],
+   "pit_pass": true,
+   "pass_t": true,
+   "pass_folds": true,
+   "pass_rho": false,
+   "pass_all": false,
+   "fold_pos_best": 5,
+   "ic_mag": 0.008982878194734962
+  },
+  "clu_zone_dist_15m": {
+   "cov": 0.4552440227187702,
+   "ic": {
+    "4h": {
+     "ic": 0.009394779870297682,
+     "t": 3.717944135863898,
+     "n": 5940,
+     "folds": [
+      0.011897381730629262,
+      0.014842056447835962,
+      -0.00373712730445821,
+      0.011369121110869131,
+      0.017462791405447833,
+      0.004534455831462119
+     ],
+     "fold_pos": 5
+    },
+    "1d": {
+     "ic": 0.0083125633455342,
+     "t": 2.380638761595549,
+     "n": 5940,
+     "folds": [
+      0.02145699209494734,
+      -0.0007405671690377885,
+      0.0006621735877680458,
+      0.007781491464005572,
+      0.011213178613784413,
+      0.009502111481737617
+     ],
+     "fold_pos": 5
+    }
+   },
+   "max_abs_rho": 0.682,
+   "top_rho": [
+    [
+     "ret_3",
+     -0.682
+    ],
+    [
+     "ret_1",
+     -0.591
+    ],
+    [
+     "resid_3",
+     -0.497
+    ],
+    [
+     "ret_6",
+     -0.469
+    ],
+    [
+     "resid_1",
+     -0.428
+    ],
+    [
+     "resid_6",
+     -0.355
+    ],
+    [
+     "delev_1",
+     -0.346
+    ],
+    [
+     "delev_6",
+     -0.272
+    ]
+   ],
+   "n_base": 47,
+   "pit": [
+    {
+     "pit4_align": true,
+     "pit3_warmup_h": 5880.0,
+     "pit3_ok": true,
+     "pit1_trunc": true,
+     "pit2_future": true,
+     "ok": true
+    },
+    {
+     "pit4_align": true,
+     "pit3_warmup_h": 5880.0,
+     "pit3_ok": true,
+     "pit1_trunc": true,
+     "pit2_future": true,
+     "ok": true
+    },
+    {
+     "pit4_align": true,
+     "pit3_warmup_h": 5880.0,
+     "pit3_ok": true,
+     "pit1_trunc": true,
+     "pit2_future": true,
+     "ok": true
+    }
+   ],
+   "pit_pass": true,
+   "pass_t": true,
+   "pass_folds": true,
+   "pass_rho": true,
+   "pass_all": true,
+   "fold_pos_best": 5,
+   "ic_mag": 0.0083125633455342
+  }
+ },
+ "ind_local": {
+  "n_modules": 41,
+  "ids": [
+   "alt_hexagon",
+   "ath_arachne",
+   "ath_diamond",
+   "ath_oracle",
+   "ath_terminal",
+   "atropos",
+   "auto_pchan",
+   "barcode",
+   "bb_multi",
+   "bubble",
+   "curve_trend",
+   "cvd",
+   "delta",
+   "echo",
+   "fractal_proj",
+   "funding",
+   "key_levels",
+   "liner",
+   "liq",
+   "liq_map",
+   "lsr_top",
+   "ma_multi",
+   "mini_whale",
+   "ob_walls",
+   "oi",
+   "pandora",
+   "panterra",
+   "prism",
+   "rsi_trendline",
+   "trend_read",
+   "ult_beam",
+   "ult_cloud",
+   "ult_cluster",
+   "ult_hexagon",
+   "ult_ltzone",
+   "ult_peak",
+   "ult_square",
+   "ult_whale",
+   "vp",
+   "vprof",
+   "zigzag"
+  ]
+ },
+ "ind_local_smoke": [
+  {
+   "ind": "bb_multi",
+   "sym": "BTC",
+   "end_ms": 1781452800000,
+   "ok": false
+  },
+  {
+   "ind": "bb_multi",
+   "sym": "BTC",
+   "end_ms": 1784044800000,
+   "ok": false
+  },
+  {
+   "ind": "bb_multi",
+   "sym": "ETH",
+   "end_ms": 1781452800000,
+   "ok": false
+  },
+  {
+   "ind": "bb_multi",
+   "sym": "ETH",
+   "end_ms": 1784044800000,
+   "ok": false
+  },
+  {
+   "ind": "liner",
+   "sym": "BTC",
+   "end_ms": 1781452800000,
+   "ok": false
+  },
+  {
+   "ind": "liner",
+   "sym": "BTC",
+   "end_ms": 1784044800000,
+   "ok": false
+  },
+  {
+   "ind": "liner",
+   "sym": "ETH",
+   "end_ms": 1781452800000,
+   "ok": false
+  },
+  {
+   "ind": "liner",
+   "sym": "ETH",
+   "end_ms": 1784044800000,
+   "ok": false
+  },
+  {
+   "ind": "ult_ltzone",
+   "sym": "BTC",
+   "end_ms": 1781452800000,
+   "ok": false
+  },
+  {
+   "ind": "ult_ltzone",
+   "sym": "BTC",
+   "end_ms": 1784044800000,
+   "ok": false
+  },
+  {
+   "ind": "ult_ltzone",
+   "sym": "ETH",
+   "end_ms": 1781452800000,
+   "ok": false
+  },
+  {
+   "ind": "ult_ltzone",
+   "sym": "ETH",
+   "end_ms": 1784044800000,
+   "ok": false
+  }
+ ],
+ "seconds": 234.5,
+ "ind_local_bars_test": {
+  "note": "bars= 를 직접 넘기면 동작(이 서버에 사이트 store 없음)",
+  "bb_multi": "ok: series 3 + labels",
+  "liner": "ok: lines 6",
+  "prism": "ok: boxes 38",
+  "ult_ltzone": "AttributeError(NoneType) — 추가 ctx/inputs 필요"
+ }
+}

@@ -1,0 +1,83 @@
+{
+ "list": "US_P2",
+ "market": "us",
+ "evaluator": "lab.candidates3",
+ "anchor": "2000-01-03",
+ "written": "2026-11-29T09:04:55+0900",
+ "rule": "lab/CANDIDATES.md section 11 (lab.search.simple, train 2002-2011 only, gate t >= 2)",
+ "extraction": {
+  "code_commit": "a90966eca2d9da25440966cf6681dc03926bfc45",
+  "module_sha256": "f1824b648b9d998423952be7b7730ca7f7881f5633163116e3ab1c0b35d32335",
+  "n_keys": 10082,
+  "n_mirrors": 3908,
+  "n_gate_both": 25,
+  "snapshot_id": "4649cb5abdefa5891a75d111de5f9587ad9f6ce587d4c6d3ba820a7bebe22416"
+ },
+ "K_prior_lists": {
+  "K": 4,
+  "lists": [
+   "US_C1 (4)"
+  ]
+ },
+ "entries": [
+  {
+   "id": "US_P2-01",
+   "kind": "combo",
+   "universe": "us_dv_top1000",
+   "name": "5 uncorrelated simple factors, inverse-vol (train) weights",
+   "weights": "inverse_vol_train",
+   "sleeves": [
+    {
+     "key": "neg(add(f:logdv_63,f:mom_5_0))|rb21|q0.1|ls",
+     "kind": "gp",
+     "weight": 0.1011696842183634,
+     "train_t": 3.1627585148887127,
+     "train_t_delist_zero": 3.169713422162303,
+     "train_sharpe": 1.0530586947097431,
+     "train_sharpe_x2": 0.808972083175115,
+     "train_turnover_row": 0.13882574168346276
+    },
+    {
+     "key": "neg(sub(f:overn_21,f:turn_21))|rb21|q0.1|ls",
+     "kind": "gp",
+     "weight": 0.22132146522191717,
+     "train_t": 2.179012744658111,
+     "train_t_delist_zero": 2.179012744658111,
+     "train_sharpe": 0.6716656006559708,
+     "train_sharpe_x2": 0.6061014244383691,
+     "train_turnover_row": 0.032578277694672815
+    },
+    {
+     "key": "neg(sub(f:iss_63,f:mom_231_21))|rb21|q0.1|ls",
+     "kind": "gp",
+     "weight": 0.23860580954702013,
+     "train_t": 2.1435529291792816,
+     "train_t_delist_zero": 2.1435529291792816,
+     "train_sharpe": 0.6614263402057936,
+     "train_sharpe_x2": 0.6120689723720493,
+     "train_turnover_row": 0.017853332127746
+    },
+    {
+     "key": "neg(add(f:overn_5,f:turn_252))|rb5|q0.1|ls",
+     "kind": "gp",
+     "weight": 0.2475924140866864,
+     "train_t": 2.0695238808089256,
+     "train_t_delist_zero": 2.0695238808089256,
+     "train_sharpe": 0.6548004006919258,
+     "train_sharpe_x2": 0.5381214932319177,
+     "train_turnover_row": 0.07717395146486727
+    },
+    {
+     "key": "sub(f:rho_63,f:size)|rb21|q0.1|ls",
+     "kind": "gp",
+     "weight": 0.1913106269260129,
+     "train_t": 2.042543977086274,
+     "train_t_delist_zero": 2.042543977086274,
+     "train_sharpe": 0.5392283385965042,
+     "train_sharpe_x2": 0.4972983397545808,
+     "train_turnover_row": 0.016091347271250812
+    }
+   ]
+  }
+ ]
+}

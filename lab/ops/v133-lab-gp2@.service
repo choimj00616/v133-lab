@@ -1,0 +1,21 @@
+[Unit]
+Description=V133 lab track-B G3E evolution engine v2 (%i, selection window only, propose-only)
+After=network-online.target
+
+[Service]
+Type=simple
+Slice=system-v133\x2dlab\x2dgp.slice
+WorkingDirectory=/opt/v133_lab/repo
+Environment=LAB_DATA_DIR=/opt/v133_lab/lab_data LAB_CRYPTO_DATA_DIR=/opt/v133_lab/lab_data_crypto LAB_CRYPTO_EXT_DIR=/opt/v133_lab/lab_data_crypto_ext LAB_BACKUP_DIR=/opt/v133_lab/backups PYTHONPATH=/opt/v133_lab/repo OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
+ExecStart=/opt/v133_lab/venv/bin/python -m lab.search.gp2 --run-id G3E_%i_20261129 --workers 2
+Nice=10
+MemoryMax=8G
+Restart=on-failure
+RestartSec=60
+KillSignal=SIGTERM
+TimeoutStopSec=1800
+StandardOutput=append:/opt/v133_lab/logs/gp_%i.log
+StandardError=append:/opt/v133_lab/logs/gp_%i.log
+
+[Install]
+WantedBy=multi-user.target

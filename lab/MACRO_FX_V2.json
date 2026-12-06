@@ -1,0 +1,145 @@
+{
+ "spec": "MACRO_FX_V2",
+ "market": "fx",
+ "runner": "lab.macro.run2",
+ "written": "2026-12-05",
+ "rule": "lab/MACRO.md section 6 (owner: collect as many ingredients as possible and let learning filter them; written before any V2 statistic was computed)",
+ "universe": {
+  "assets": [
+   "EUR",
+   "JPY",
+   "GBP",
+   "CHF",
+   "CAD",
+   "AUD",
+   "NZD",
+   "SEK",
+   "NOK",
+   "KRW",
+   "MXN",
+   "ZAR",
+   "BRL",
+   "TRY",
+   "PLN",
+   "HUF",
+   "CZK",
+   "INR",
+   "ILS",
+   "CLP",
+   "COP",
+   "THB",
+   "IDR",
+   "PHP"
+  ],
+  "start": "1995-01-02",
+  "min_quotes": 5,
+  "min_history": 252,
+  "max_abs_carry": 30.0,
+  "min_annual_vol": 0.02,
+  "note": "G10 (9) + 15 emerging currencies with a BIS policy rate; SGD and TWD have none and are excluded. A currency is a member only while |policy-rate differential| <= 30% p.a. and its trailing 1-year volatility >= 2% p.a."
+ },
+ "ingredients": [
+  "mom_5",
+  "mom_21",
+  "mom_63",
+  "mom_126",
+  "mom_252",
+  "mom_252_21",
+  "vol_21",
+  "vol_63",
+  "vol_252",
+  "volratio_21_252",
+  "skew_126",
+  "dist_high_252",
+  "dist_low_252",
+  "beta_dollar_126",
+  "ivol_126",
+  "carry",
+  "carry_chg_63",
+  "carry_chg_252",
+  "carry_to_vol",
+  "eq_rel_21",
+  "eq_rel_63",
+  "eq_rel_252",
+  "infl_diff",
+  "infl_diff_chg_252",
+  "real_rate_diff",
+  "yield10_diff",
+  "yield10_diff_chg_63",
+  "slope_diff",
+  "reer_dev_378",
+  "reer_chg_252",
+  "beta_vix_126",
+  "beta_us10y_126",
+  "beta_spx_126",
+  "beta_gold_126",
+  "beta_oil_126",
+  "beta_copper_126"
+ ],
+ "learner": {
+  "model": "pooled ridge on cross-sectional ranks",
+  "lam": 1.0,
+  "horizon": 21
+ },
+ "portfolio": {
+  "frac": 0.3333333333,
+  "note": "long the top third by score, short the bottom third, equal weight"
+ },
+ "rebalance": 21,
+ "lag": 1,
+ "combine": {
+  "vol_window": 126,
+  "min_obs": 63,
+  "target_annual_vol": 0.1,
+  "max_scale": 5.0,
+  "max_gross": 6.0
+ },
+ "cost_bps_one_way": {
+  "base": 2.0,
+  "high": 10.0,
+  "high_cost_assets": [
+   "KRW",
+   "MXN",
+   "ZAR",
+   "BRL",
+   "TRY",
+   "PLN",
+   "HUF",
+   "CZK",
+   "INR",
+   "ILS",
+   "CLP",
+   "COP",
+   "THB",
+   "IDR",
+   "PHP"
+  ]
+ },
+ "stress_cost_mult": 2.0,
+ "K_prior": 1,
+ "K_prior_lists": [
+  "MACRO_FX_V1 (1)"
+ ],
+ "pass": {
+  "alpha": 0.05,
+  "t_floor": 2.5,
+  "min_positive_year_share": 0.6,
+  "min_year_days": 60
+ },
+ "stages": {
+  "prelim": {
+   "window": "validation",
+   "train_cut": "2006-12-31",
+   "stat_days": [
+    "2007-01-01",
+    "2014-12-31"
+   ],
+   "meaning": "coefficients fitted through 2006, evaluated on 2007-2014 (one validation read). MACRO_FX_V1's result on these days was already seen."
+  },
+  "confirm": {
+   "window": "sealed",
+   "train_cut": "2014-12-31",
+   "meaning": "the judgment: coefficients fitted through 2014 (stored by the prelim read), 2015-01-01..2026-11-30, one sealed read, owner approval required"
+  }
+ }
+}

@@ -1,0 +1,135 @@
+{
+ "generated": "2026-11-17 23:39:07",
+ "cut_ms": 1736265600000,
+ "rows": 32578,
+ "symbols": [
+  "BTCUSDT",
+  "ETHUSDT"
+ ],
+ "ind": {
+  "BTCUSDT": {
+   "pit1": {
+    "v3i_bb_pos": true,
+    "v3i_bb_width": true,
+    "v3i_bb2_pos": true,
+    "v3i_ucl_c4": true,
+    "v3i_ucl_span": true,
+    "v3i_ucl_c2": false,
+    "v3i_ltz_z1": true,
+    "v3i_ltz_span": true,
+    "v3i_ltz_z2": true,
+    "v3i_ma_rib": true,
+    "v3i_ma_spread": true,
+    "v3i_ara_up": false,
+    "v3i_ara_dn": false,
+    "v3i_ara_asym": false
+   },
+   "pit2": {
+    "v3i_bb_pos": true,
+    "v3i_bb_width": true,
+    "v3i_bb2_pos": true,
+    "v3i_ucl_c4": true,
+    "v3i_ucl_span": true,
+    "v3i_ucl_c2": true,
+    "v3i_ltz_z1": true,
+    "v3i_ltz_span": true,
+    "v3i_ltz_z2": true,
+    "v3i_ma_rib": true,
+    "v3i_ma_spread": true,
+    "v3i_ara_up": true,
+    "v3i_ara_dn": true,
+    "v3i_ara_asym": true
+   },
+   "warmup_h": {
+    "v3i_bb_pos": 0.0,
+    "v3i_bb_width": 0.0,
+    "v3i_bb2_pos": 0.0,
+    "v3i_ucl_c4": 0.0,
+    "v3i_ucl_span": 0.0,
+    "v3i_ucl_c2": 0.0,
+    "v3i_ltz_z1": 0.0,
+    "v3i_ltz_span": 0.0,
+    "v3i_ltz_z2": 0.0,
+    "v3i_ma_rib": 0.0,
+    "v3i_ma_spread": 0.0,
+    "v3i_ara_up": 0.0,
+    "v3i_ara_dn": 0.0,
+    "v3i_ara_asym": 0.0
+   },
+   "pit4": true
+  },
+  "ETHUSDT": {
+   "pit1": {
+    "v3i_bb_pos": true,
+    "v3i_bb_width": true,
+    "v3i_bb2_pos": true,
+    "v3i_ucl_c4": true,
+    "v3i_ucl_span": true,
+    "v3i_ucl_c2": false,
+    "v3i_ltz_z1": true,
+    "v3i_ltz_span": true,
+    "v3i_ltz_z2": true,
+    "v3i_ma_rib": true,
+    "v3i_ma_spread": true,
+    "v3i_ara_up": false,
+    "v3i_ara_dn": false,
+    "v3i_ara_asym": false
+   },
+   "pit2": {
+    "v3i_bb_pos": true,
+    "v3i_bb_width": true,
+    "v3i_bb2_pos": true,
+    "v3i_ucl_c4": true,
+    "v3i_ucl_span": true,
+    "v3i_ucl_c2": true,
+    "v3i_ltz_z1": true,
+    "v3i_ltz_span": true,
+    "v3i_ltz_z2": true,
+    "v3i_ma_rib": true,
+    "v3i_ma_spread": true,
+    "v3i_ara_up": true,
+    "v3i_ara_dn": true,
+    "v3i_ara_asym": true
+   },
+   "warmup_h": {
+    "v3i_bb_pos": 0.0,
+    "v3i_bb_width": 0.0,
+    "v3i_bb2_pos": 0.0,
+    "v3i_ucl_c4": 0.0,
+    "v3i_ucl_span": 0.0,
+    "v3i_ucl_c2": 0.0,
+    "v3i_ltz_z1": 0.0,
+    "v3i_ltz_span": 0.0,
+    "v3i_ltz_z2": 0.0,
+    "v3i_ma_rib": 0.0,
+    "v3i_ma_spread": 0.0,
+    "v3i_ara_up": 0.0,
+    "v3i_ara_dn": 0.0,
+    "v3i_ara_asym": 0.0
+   },
+   "pit4": true
+  }
+ },
+ "geom": {
+  "BTCUSDT": {
+   "v3g_poc": {
+    "pit1": true,
+    "pit2": true,
+    "pit4": true,
+    "warmup_h": 25.0
+   },
+   "v3g_ltz": {
+    "pit1": true,
+    "pit2": true,
+    "pit4": true,
+    "warmup_h": 192.0
+   },
+   "v3g_zone": {
+    "pit1": true,
+    "pit2": true,
+    "pit4": true,
+    "warmup_h": 20.0
+   }
+  }
+ }
+}

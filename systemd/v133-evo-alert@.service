@@ -1,0 +1,37 @@
+[Unit]
+Description=V133 EVO failure alert for %i (board/Telegram via ops/healthcheck.py)
+# no OnFailure= here on purpose (an alert about the alerter would loop)
+
+[Service]
+Type=oneshot
+User=v133evo
+Group=v133
+UMask=0002
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+ProtectClock=true
+ProtectHostname=true
+RestrictSUIDSGID=true
+RestrictRealtime=true
+RestrictNamespaces=true
+LockPersonality=true
+SystemCallArchitectures=native
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+Environment=PYTHONPYCACHEPREFIX=/opt/v133_evo/cache/pyc
+Environment=HOME=/opt/v133_evo/cache/home
+ReadWritePaths=/opt/v133_evo/state /opt/v133_evo/comms /opt/v133_evo/logs /opt/v133_evo/cache
+WorkingDirectory=/opt/v133_evo/ops
+EnvironmentFile=-/etc/v133-evo-ops.env
+ExecStart=/opt/v133_evo/venv/bin/python /opt/v133_evo/ops/healthcheck.py --unit-failed %i
+Nice=5
+TimeoutStartSec=60
+OOMScoreAdjust=200
+MemoryMax=256M

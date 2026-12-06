@@ -1,0 +1,201 @@
+--- review/full_v2.patch	2026-11-17 11:54:06.204000000 +0900
++++ review/full_v3.patch	2026-11-17 12:06:10.126000000 +0900
+@@ -18,28 +18,29 @@
+          if name not in lcols:
+              con.execute(f"ALTER TABLE trial_ledger ADD COLUMN {name} {decl}")
+ +    # rows written before ``sr_n`` existed: their sums cover the stage-1 values of that cycle,
+-+    # i.e. n1 of them (the 4 h migration seed row is the one exception: this function inserts
+-+    # it with sr_n = n2 below)
+++    # i.e. n1 of them (the 4 h migration seed row is the exception: this function inserts it
+++    # with sr_n = 0 so trial_stats leaves it out of the variance)
+ +    con.execute("UPDATE trial_ledger SET sr_n = n1 WHERE sr_n IS NULL")
+      con.commit()
+      n = con.execute("SELECT COUNT(*) FROM trial_ledger").fetchone()[0]
+      if n == 0:
+-@@ -102,10 +106,12 @@
++@@ -102,10 +106,13 @@
+              "FROM genomes WHERE fidelity IN (1,2) AND sr_bar IS NOT NULL "
+              "GROUP BY COALESCE(lane,'4h')").fetchall()
+          for lane, gen, cnt, n2, s, s2, nrow in rows:
+-+            # the seeded sums are ``SUM(CASE WHEN fidelity=2 THEN sr_bar END)`` -> they hold n2
+-+            # values, not cnt; recording that in ``sr_n`` is what keeps the 4 h variance honest
+++            # the seeded sums are ``SUM(CASE WHEN fidelity=2 THEN sr_bar END)``: stage-2 SRs of a
+++            # different population, so they are recorded with sr_n = 0 and left out of var_sr
+++            # (trial_stats).  N still counts them.
+              con.execute("INSERT OR REPLACE INTO trial_ledger (lane, gen, ts, n1, n2, n_trials, n_rows, "
+ -                        "sum_sr, sum_sr2) VALUES (?,?,?,?,?,?,?,?,?)",
+ +                        "sum_sr, sum_sr2, sr_n) VALUES (?,?,?,?,?,?,?,?,?,?)",
+                          (lane, gen, now(), int(cnt), int(n2 or 0), int(cnt), int(nrow),
+ -                         float(s or 0), float(s2 or 0)))
+-+                         float(s or 0), float(s2 or 0), int(n2 or 0)))
+++                         float(s or 0), float(s2 or 0), 0))
+          if rows:
+              con.commit()
+      # every key that already has a row must survive pruning in the permanent ledger
+-@@ -180,22 +186,33 @@
++@@ -180,22 +187,37 @@
+      ``N`` is the number of *trials* — one per evaluated key, cheap (fidelity 1) and full
+      (fidelity 2) alike — read from the cumulative ``trial_ledger``, so pruning rows does not
+      deflate the hurdle.  Global N is used (design: N 전역); ``var_sr`` comes from this lane's
+@@ -57,11 +58,14 @@
+ +    divided by the number of values actually summed, ``sr_n`` — not by ``n2`` (the old rule:
+ +    mixed populations, a lane with a large stage-1 mean then gets ``sum_sr2/n2 - mu^2 < 0``,
+ +    the variance disappears and every gate of that lane fails closed for good: 2026-11-17
+-+    09:00 round, gen 42 1h promotion on var 3.1e-05, then gate_log 229-254 dead), and not by
+-+    ``n1`` alone either: the migration seed row written by :func:`migrate` has ``n1`` = every
+-+    archived key but sums over the fidelity-2 subset only (4 h gen 16), which would inflate the
+-+    4 h variance 1.93x (7.95e-04 instead of 4.11e-04).  ``COALESCE(NULLIF(sr_n,0), n1)``
+-+    keeps pre-``sr_n`` rows usable.
+++    09:00 round, gen 42 1h promotion on var 3.1e-05, then gate_log 229-254 dead).
+++
+++    Rows with ``sr_n = 0`` are **left out of the variance**: the migration seed row written by
+++    :func:`migrate` sums the ``sr_bar`` of fidelity-2 rows, which is the **stage-2** SR of the
+++    top ~35 % keys — a different population from the stage-1 SRs every ``ledger_add`` row holds
+++    (4 h gen 16).  Keeping it would lower the 4 h variance by ~12 % (4.113e-04 instead of
+++    4.661e-04) and loosen the hurdle; ``N`` still counts its trials, so excluding it only ever
+++    makes the gate stricter.
+      """
+      tot = con.execute("SELECT COALESCE(SUM(n_trials),0) FROM trial_ledger").fetchone()[0]
+      rows_n = con.execute("SELECT COUNT(*) FROM genomes WHERE fidelity IN (1,2) AND sr_bar IS NOT NULL").fetchone()[0]
+@@ -70,20 +74,20 @@
+      if lane:
+ -        n2, s, s2 = con.execute("SELECT COALESCE(SUM(n2),0), COALESCE(SUM(sum_sr),0), "
+ -                                "COALESCE(SUM(sum_sr2),0) FROM trial_ledger WHERE lane=?",
+--                                (lane,)).fetchone()
+++        nd, s, s2 = con.execute("SELECT COALESCE(SUM(COALESCE(sr_n, n1)),0), "
+++                                "COALESCE(SUM(sum_sr),0), COALESCE(SUM(sum_sr2),0) "
+++                                "FROM trial_ledger WHERE lane=? AND COALESCE(sr_n, n1) > 0",
++                                 (lane,)).fetchone()
+ -        if n2 and n2 > 30 and s2 > 0:
+ -            mu = s / n2
+ -            var = max(0.0, s2 / n2 - mu * mu) * n2 / max(1, n2 - 1)
+-+        nd, s, s2 = con.execute("SELECT COALESCE(SUM(COALESCE(NULLIF(sr_n,0), n1)),0), "
+-+                                "COALESCE(SUM(sum_sr),0), COALESCE(SUM(sum_sr2),0) "
+-+                                "FROM trial_ledger WHERE lane=?", (lane,)).fetchone()
+ +        if nd and nd > 30 and s2 > 0:
+ +            mu = s / nd
+ +            var = max(0.0, s2 / nd - mu * mu) * nd / max(1, nd - 1)
+      return int(tot), (float(var) if var and var > 0 else None)
+  
+  
+-@@ -209,17 +226,21 @@
++@@ -209,17 +231,21 @@
+      """Accumulate this cycle's trials (called once per cycle, before the gate).
+  
+      ``n_trials`` counts evaluated **keys** (``n1``): every fidelity-2 key was also a
+@@ -111,7 +115,7 @@
+      con.commit()
+  
+  
+-@@ -233,7 +254,8 @@
++@@ -233,7 +259,8 @@
+                        "AND created_ts < ?", (t - int(f1 * 86400),))
+      n1 = cur.rowcount
+      cur = con.execute("DELETE FROM genomes WHERE fidelity=2 AND status='evaluated' AND gated_ts IS NULL "
+@@ -310,9 +314,10 @@
+ +    * ``SUM(n2)`` (the old rule) mixed populations: with a large stage-1 mean and a small
+ +      spread the quotient went negative, ``trial_stats`` returned None and the whole lane's
+ +      gate failed closed for good (gen 42 1h, gate_log 229-254).
+-+    * ``SUM(n1)`` alone (the first version of this fix, caught in the Opus review) inflates the
+-+      4 h variance 1.93x, because the migration seed row has ``n1`` = every archived key while
+-+      its sums cover only the fidelity-2 subset (4 h gen 16: n1 51,034 / 17,811 sums).
+++    * counting the migration seed row at all.  That row sums the ``sr_bar`` of fidelity-2 rows
+++      - stage-2 SRs of the top ~35 % keys - so it belongs to a different population and is
+++      stored with ``sr_n = 0`` (excluded from the variance, still counted in N).  On the real
+++      4 h lane including it would lower the variance by 12 % (4.113e-04 vs 4.661e-04).
+ +
+ +    Rows below are the shape of the real lanes; the seed row is the shape of migrate().
+ +    """
+@@ -335,24 +340,23 @@
+ +    assert old < 0, f"n2 rule should be negative here (that was the bug): {old}"
+ +    assert n >= n1                                     # N still counts every evaluated key
+ +
+-+    # migration seed shape: n1 = every archived key, sums over the fidelity-2 subset only
+++    # migration seed shape: n1 = every archived key, sums = stage-2 SRs, sr_n = 0 -> excluded
+ +    seed_n1, seed_n = 10_000, 500
+ +    con.execute("INSERT INTO trial_ledger (lane, gen, ts, n1, n2, n_trials, n_rows, sum_sr, "
+ +                "sum_sr2, sr_n) VALUES (?,?,?,?,?,?,?,?,?,?)",
+ +                (C.LANE, 0, 0, seed_n1, seed_n, seed_n1, seed_n1, seed_n * 0.05,
+-+                 seed_n * 0.05 ** 2, seed_n))
+++                 seed_n * 0.05 ** 2, 0))
+ +    con.commit()
+-+    n, var = D.trial_stats(con, lane=C.LANE)
+-+    s, s2, nd = con.execute("SELECT SUM(sum_sr), SUM(sum_sr2), SUM(sr_n) FROM trial_ledger "
+-+                            "WHERE lane=?", (C.LANE,)).fetchone()
+-+    ref = (s2 / nd - (s / nd) ** 2) * nd / max(1, nd - 1)
+-+    assert nd == n1 + seed_n, (nd, n1 + seed_n)
+-+    assert abs(var - ref) <= 1e-12 + 1e-6 * ref, (var, ref)
+-+    naive = (s2 / (n1 + seed_n1) - (s / (n1 + seed_n1)) ** 2) * (n1 + seed_n1) / (n1 + seed_n1 - 1)
+-+    # dividing the seed row by n1 instead of sr_n moves the lane variance by >15 % here (on the
+-+    # real 4 h lane it is 7.95e-04 vs 4.11e-04); the sign of the move is not fixed, so the guard
+-+    # is on the magnitude
+-+    assert abs(naive - ref) > 0.15 * ref, f"the seed rule must bite: naive {naive} ref {ref}"
+++    n2_, var2 = D.trial_stats(con, lane=C.LANE)
+++    assert var2 is not None and abs(var2 - var) <= 1e-15, (var, var2)   # seed row ignored
+++    nd, s, s2 = con.execute("SELECT SUM(COALESCE(sr_n,n1)), SUM(sum_sr), SUM(sum_sr2) "
+++                            "FROM trial_ledger WHERE lane=? AND COALESCE(sr_n,n1) > 0",
+++                            (C.LANE,)).fetchone()
+++    assert nd == n1, (nd, n1)
+++    ref2 = (s2 / nd - (s / nd) ** 2) * nd / max(1, nd - 1)
+++    assert abs(var2 - ref2) <= 1e-12 + 1e-6 * ref2, (var2, ref2)
+++    incl = (s2 + seed_n * 0.05 ** 2) / (nd + seed_n) - ((s + seed_n * 0.05) / (nd + seed_n)) ** 2
+++    assert abs(incl - ref2) > 0.15 * ref2, f"including the seed row must bite: {incl} vs {ref2}"
+ +    con.close()
+ +    shutil.rmtree(d, ignore_errors=True)
+ +
+@@ -687,25 +691,28 @@
+ +    main()
+ --- /dev/null
+ +++ b/analysis/ledger_sr_n_seed_20261117.py
+-@@ -0,0 +1,81 @@
+-+"""One-time seed-row correction for ``trial_ledger.sr_n`` (2026-11-17, Opus review C1).
++@@ -0,0 +1,84 @@
+++"""One-time seed-row correction for ``trial_ledger.sr_n`` (2026-11-17, Opus review C1 + M9).
+ +
+ +``db.migrate()`` seeds one row per lane from the archive it found:
+ +
+ +    n1 = COUNT(*) of every fidelity-1/2 key,  sum_sr = SUM(sr_bar) over fidelity-2 rows only
+ +
+-+so for that row the sums cover ``n2`` values, not ``n1``.  Every other row was written by
+-+``ledger_add`` and its sums cover ``n1`` (now recorded as ``sr_n``).  Dividing the whole lane by
+-+``SUM(n1)`` would inflate the 4 h variance 1.93x (7.95e-04 instead of 4.11e-04) and hand the
+-+gate a looser hurdle than the rule it claims to use.
+++Two things are wrong with that row once it sits next to ``ledger_add`` rows: the sums cover only
+++``n2`` values, and those values are **stage-2** SRs (the top ~35 % of keys), not the stage-1 SRs
+++every later row holds.  Counting it in either way moves the lane variance: on the real 4 h lane
+++sr_n = n1 gives 7.95e-04, sr_n = n2 gives 4.11e-04, and leaving the row out gives 4.66e-04 — so
+++the row is stored with ``sr_n = 0`` and ``trial_stats`` skips it (N still counts its trials, so
+++this only makes the gate stricter).
+ +
+ +The seed row is always the lane's **oldest** generation (migrate() wrote it at max(gen) before
+-+any later cycle).  It is corrected to ``sr_n = n2`` only when the arithmetic fingerprint agrees:
+-+the row's ``sum_sr/n2`` must sit within +/-40 % of the median ``sum_sr/n1`` of the lane's other
+-+rows - i.e. it must look like the same population the other cycles came from.  Rows that fail
+-+the test keep ``sr_n = n1`` and are reported.
+++any later cycle).  It is zeroed only when the arithmetic fingerprint agrees: the row's
+++``sum_sr/n2`` must sit within +/-40 % of the median ``sum_sr/n1`` of the lane's other rows — i.e.
+++it must at least look like the same population.  Rows that fail the test keep ``sr_n = n1`` and
+++are reported.
+ +
+-+Uses raw sqlite3 (never ``mh.db.connect``) so ``migrate()`` cannot fill ``sr_n`` first.
+++Uses raw sqlite3 (never ``mh.db.connect``) so ``migrate()`` cannot fill ``sr_n`` first; the
+++script overwrites with UPDATE anyway, so running it after the new code is safe too.
+ +
+ +  python analysis/ledger_sr_n_seed_20261117.py            # dry run (prints the table)
+ +  python analysis/ledger_sr_n_seed_20261117.py --apply
+@@ -754,13 +761,13 @@
+ +              % (lane, seed["gen"], seed["n1"], seed["n2"],
+ +                 ("%+.5f" % mu_n2) if mu_n2 is not None else "-",
+ +                 ("%+.5f" % med) if med is not None else "n/a",
+-+                 "n2 (seed)" if ok else "n1 (looks like a normal cycle)"))
+++                 "0 (seed row: stage-2 SRs, excluded)" if ok else "n1 (looks like a normal cycle)"))
+ +    if not a.apply:
+ +        print("dry run: %d lane(s) checked" % len(plans))
+ +        return
+ +    for lane, seed, _med, _mu, ok in plans:
+ +        con.execute("UPDATE trial_ledger SET sr_n=? WHERE lane=? AND gen=?",
+-+                    (int(seed["n2"] if ok else seed["n1"]), lane, seed["gen"]))
+++                    (0 if ok else int(seed["n1"]), lane, seed["gen"]))
+ +    con.execute("UPDATE trial_ledger SET sr_n=n1 WHERE sr_n IS NULL")
+ +    con.commit()
+ +    print("applied")

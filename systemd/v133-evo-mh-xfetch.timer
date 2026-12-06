@@ -1,0 +1,14 @@
+[Unit]
+Description=V133 EVO mh extra public-data collector daily 03:25 KST (DISABLED by default - see docs/DATA_SOURCES_ADDED.md)
+
+[Timer]
+# 03:25 avoids :07 :10 :12 :20 :40 :50 and the 04:50 histfetch
+OnCalendar=*-*-* 03:25:00 Asia/Seoul
+Persistent=true
+RandomizedDelaySec=300s
+FixedRandomDelay=true
+AccuracySec=1m
+Unit=v133-evo-mh-xfetch.service
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,1463 @@
+{
+ "study": "closing_study",
+ "spec_version": 1,
+ "draft": true,
+ "created_utc": "2026-11-22T00:00:00Z",
+ "owner_review": null,
+ "frozen_utc": null,
+ "DRAFT_NOTICE": "DRAFT - NOT FROZEN. Proposed by an AI agent (Claude) on 2026-11-22 for review by the coordinator / owner. Freeze with `python -B analysis/closing_study.py freeze --owner NAME --owner-date YYYY-MM-DD --apply` (or fill owner_review {name, date} here). After the freeze the frozen copy in the study state dir is the authority; editing this file then makes a second freeze fail (no edits after results).",
+ "statements": {
+  "no_promotion": "This study cannot promote anything. SURVIVES-HISTORY means 'not killed by the pre-registered kill rules on history', never 'confirmed'.",
+  "h2_descriptive": "The H2 read (2026-11-16 .. last complete UTC day at the final read, 22-30 days) is DESCRIPTIVE ONLY: 22-30 days cannot confirm anything (a true annual Sharpe of 3 gives an expected t of about 0.85 over 29 days). Sign and t are reported, with a printed 'H2 CONTRADICTS' flag when every surviving supporting candidate has H2 t <= -2; H2 changes no label and no recommendation, and promotes nothing.",
+  "legacy_in_sample": "Selection-window numbers of legacy-lineage candidates are IN-SAMPLE: they were found by a >1,000,000-trial search on that window, so even a candidate with no edge can easily show a selection Sharpe above 1. For them SURVIVES-HISTORY means only 'not broken by the bug fixes', never evidence. Their H1 window (the old holdout, re-read 400+ times) is burned.",
+  "go_basis": "The GO / NO-GO decision rests only on B1 and the externally motivated components xs_funding_carry and xs_momentum_2w. B1's selection numbers are partly in-sample too (components funding_rank_lineage and size_illiq_1d_lineage are simplified search outputs).",
+  "h1_external": "For the externally motivated components (xs_funding_carry, xs_momentum_2w) H1 is still informative: they were taken from published work, not from the search output."
+ },
+ "sources": {
+  "forward_lane_draft": {
+   "path": "docs/prereg/FORWARD_LANE_SPEC_DRAFT.json",
+   "sha256_lf_at_draft": "7bcb36e1b0f3bf2dfe5444bf8f267e48348d43d423536473309b3f9e846012e3",
+   "b1_genomes_sha256": "4f0e7d95eb209cd7727bb70b78d4af287dde9cbe47f6464adc379c85506acedf"
+  },
+  "legacy_reports_sha256_lf": {
+   "reports/mh_latest.json": "7048595d2458f763470f82d90b09e6c94de40ef6eea56928814bc3c36ea8816c",
+   "reports/mh_latest_v2.json": "2d8feff23c71b837b5781306f4f9d9907766559aad136078159174c111d4f667",
+   "reports/mh_latest_1h.json": "5e240b7caf24bde7c592379178bd74c3cb932baa0cec828a42e75c9eaef28f38",
+   "reports/mh_latest_v2_1h.json": "7007cbe1e6862600b6247fddccea27844d8d25cbaaa60ca5a036b6e989ae792d",
+   "reports/mh_latest_1d.json": "5de0f109b904ae9cdaa232938ffafda96134eb138b5d981aed49b057b335e5dd",
+   "reports/mh_latest_v2_1d.json": "57b0de57e7debcc6d873a325e77d52ec499d4588de4474f85502ee1b2c4bb6ef"
+  }
+ },
+ "legacy_selection_rule": {
+  "files": [
+   "reports/mh_latest.json",
+   "reports/mh_latest_v2.json",
+   "reports/mh_latest_1h.json",
+   "reports/mh_latest_v2_1h.json",
+   "reports/mh_latest_1d.json",
+   "reports/mh_latest_v2_1d.json"
+  ],
+  "top_n_elites_per_file": 2,
+  "rule": "per file: every record with status 'promoted' + the top N elites by fitness (desc, ties by key); dedupe by genome key, first file wins; evaluated only on their own lane, only if every terminal is a V1 terminal and the current code loads them (node / depth caps do not apply to archived genomes)"
+ },
+ "windows": {
+  "selection": {
+   "start": "first scorable bar + warm-up (mh.validate.regions)",
+   "end_ms_exclusive": 1784332800000,
+   "end_utc_exclusive": "2026-07-18T00:00:00Z"
+  },
+  "h1": {
+   "start_ms": 1784332800000,
+   "end_ms_exclusive": 1794787200000,
+   "rule": "bars with ts in [2026-07-18, ...) and ts + EXEC_MS <= H2_START_MS (mh.validate.h2_index); old holdout, re-read 400+ times"
+  },
+  "h2": {
+   "start_ms": 1794787200000,
+   "start_utc": "2026-11-16T00:00:00Z",
+   "end": "last complete UTC day available at the final read",
+   "final_not_before_ms": 1797292800000,
+   "final_not_before_utc": "2026-12-15T00:00:00Z",
+   "read": "exactly once per lane, by the `final` subcommand; no override flag exists"
+  },
+  "day_rule": "UTC day of a bar = floor((ts + EXEC_MS - 1) / day) (mh.forward_lane.bar_day); only complete days (all bars of the lane present) are used"
+ },
+ "data": {
+  "panel_version": 4,
+  "terms": "V1",
+  "lanes": [
+   "1d",
+   "1h",
+   "4h"
+  ],
+  "source": "local mh.histfetch download (public Bybit endpoints, key-less): pass 1 kline + funding for every crypto perp incl. the closed ones Bybit still lists; pass 2 premium + oi (only the legacy 1h / 1d genomes need them); no spot klines (no candidate is a carry book)",
+  "fill_floor": "not applied (L2 data exists only on the server); rank-based liquidity add-on applied"
+ },
+ "metrics": [
+  "net annual Sharpe (daily) + 95% CI from the widest of iid / Newey-West / AR(1)-prewhitened standard errors (mh.forward_lane.tstats) plus the Lo (2002) SR^2/2n term",
+  "net / gross / funding / cost / delisting annual return",
+  "cost share, funding share",
+  "turnover and drift turnover per year",
+  "max drawdown (compounded daily)",
+  "BTC daily return correlation",
+  "names held (mean)",
+  "illiquid share (rank >= 50, 0-based): pre-cost (price + funding) and price-only",
+  "liquidity add-on share of cost",
+  "cost stress x1.5 and x2 (whole cost series scaled)",
+  "bundle: component daily-net correlation matrix (selection, H1)",
+  "one-sided p of 'Sharpe > 0' on the selection window: Student t df max(30, n/4) of the min-t"
+ ],
+ "cost": {
+  "stress_mults": [
+   1.5,
+   2.0
+  ],
+  "method": "net_m = net + (m - 1) * cost for m >= 1 (weights never depend on cost, so this is exact); scales the base 6.5 bps, the liquidity add-on and drift cost alike - stricter than raising only the base cost"
+ },
+ "kill_rules": {
+  "unit": "UTC-day net returns (all lanes), annualised with 365 days",
+  "min_selection_days": 365,
+  "selection_sharpe_min": 1.0,
+  "n_folds": 6,
+  "min_positive_folds": 4,
+  "fold_definition": "mh.validate.folds(score_start, sel_end, 6); fold SR = mh.backtest.metrics sr (lane unit), positive if > 0",
+  "stress_kill_mult": 1.5,
+  "stress_kill_if_sharpe_at_or_below": 0.0,
+  "btc_corr_max_abs": 0.3,
+  "illiquid_rank_min": 50,
+  "illiquid_share_max": 0.5,
+  "illiquid_definition": "share of pre-cost P&L (price + funding) of the SELECTION window earned on names whose point-in-time liq_rank at the decision bar is >= 50 (0-based, i.e. outside the top 50); applies only when the total pre-cost P&L is > 0",
+  "h1_t_kill": -1.0,
+  "h1_rule_groups": [
+   "bundle",
+   "external"
+  ],
+  "h1_rule": "bundle B1 and the external components are also killed if their H1 HAC t (min rule) < -1.0",
+  "min_field_coverage": 0.5,
+  "labels": [
+   "SURVIVES-HISTORY",
+   "KILLED",
+   "NOT-EVALUATED"
+  ],
+  "reasons": {
+   "K1": "selection net Sharpe < 1.0 (brief value). A true Sharpe 1.0 has 37 % power in the 2-year forward lane; pure noise over ~5 selection years exceeds 1.0 with ~1 %. Weakness: a search output (legacy lineage) can exceed it with no edge, hence the GO basis.",
+   "K2": "fewer than 4 of 6 folds with SR > 0: validate.folds + backtest.metrics, = gate MIN_POS_FOLDS",
+   "K3": "net Sharpe at cost x1.5 <= 0 (brief: 'turns negative'; exactly 0 is also no edge, so <= 0, marginally stricter). No L2 fill floor exists locally, so this is the cost margin.",
+   "K4": "|BTC daily corr| > 0.30 = mhconfig.PROMOTE_MAX_BTC_CORR = forward-lane btc_corr_max; undefined correlation (< 20 days, zero variance) also kills",
+   "K5": "more than half of the pre-cost P&L from names outside the top 50 (brief: 'gross'). Price + funding is used because for funding books the funding IS the gross edge; the price-only share is reported beside it",
+   "K6": "added (stricter only): H1 is informative for B1 / a / b; a true Sharpe 1.0 is wrongly killed by it with ~6 % (121 days), 1.83 with ~2 %",
+   "NOT-EVALUATED": "fewer than 365 complete selection days, field coverage < 50 %, or the genome does not load: a data problem, not a kill; fix and re-run explore"
+  }
+ },
+ "multiplicity": {
+  "m": 15,
+  "alpha": 0.05,
+  "method": "Holm step-down, alpha 0.05, one-sided H0: Sharpe <= 0 on the selection window; m = every candidate listed here (evaluable or not, missing p = 1); p from Student t df max(30, n/4) of the min(iid, NW, prewhitened NW) t",
+  "note": "Selection-window numbers of legacy-lineage candidates are IN-SAMPLE: they were found by a >1,000,000-trial search on that window, so even a candidate with no edge can easily show a selection Sharpe above 1. For them SURVIVES-HISTORY means only 'not broken by the bug fixes', never evidence. Their H1 window (the old holdout, re-read 400+ times) is burned."
+ },
+ "go_rule": {
+  "supporting": [
+   "B1",
+   "xs_funding_carry",
+   "xs_momentum_2w"
+  ],
+  "GO": "at least one of B1, xs_funding_carry, xs_momentum_2w is SURVIVES-HISTORY",
+  "NO-GO": "all three were evaluated and none survives",
+  "UNDETERMINED": "otherwise (a supporting candidate could not be evaluated: fix the data, re-run explore)",
+  "legacy": "legacy-lineage and lineage-component survivals never count for GO (in-sample)",
+  "meaning": "GO = worth continuing later with the forward lane (365/730-day post-freeze test); it is not a promotion and starts nothing"
+ },
+ "h2_rule": {
+  "descriptive_only": true,
+  "contradiction_t": -2.0,
+  "min_days": 22,
+  "max_data_lag_days": 2,
+  "rule": "after final: days, mean, Sharpe, HAC t, sign, cumulative return and BTC correlation of every candidate are reported. If the history result is GO and EVERY surviving supporting candidate has H2 HAC t <= -2.0, the report prints the flag 'H2 CONTRADICTS' next to the (unchanged) recommendation. H2 never changes a kill label or the GO / NO-GO / UNDETERMINED decision. final refuses, before its claim, a panel with fewer than min_days complete H2 days or whose last bar is more than max_data_lag_days old (refresh the history first)."
+ },
+ "candidates": [
+  {
+   "id": "B1",
+   "group": "bundle",
+   "lane": "4h",
+   "combine": "equal_weight",
+   "components": [
+    "xs_funding_carry",
+    "xs_momentum_2w",
+    "funding_rank_lineage",
+    "size_illiq_1d_lineage"
+   ],
+   "weights": {
+    "xs_funding_carry": 0.25,
+    "xs_momentum_2w": 0.25,
+    "funding_rank_lineage": 0.25,
+    "size_illiq_1d_lineage": 0.25
+   },
+   "h1": "partly_informative (components a, b informative; c, d lineage-derived)"
+  },
+  {
+   "id": "xs_funding_carry",
+   "group": "external",
+   "lane": "4h",
+   "genome": {
+    "kind": "gp",
+    "expr": [
+     "neg",
+     [
+      "f",
+      "fund_42"
+     ]
+    ],
+    "book": {
+     "rebal": 18,
+     "q": 0.2,
+     "wmode": "quant",
+     "neutral": "dollar",
+     "invvol": false,
+     "smooth": 0.0,
+     "univ": 50,
+     "vt": false,
+     "gate": null,
+     "gate_q": 0.75,
+     "phase": 0
+    }
+   },
+   "weight": 0.25,
+   "source": "docs/prereg/FORWARD_LANE_SPEC_DRAFT.json",
+   "h1": "informative"
+  },
+  {
+   "id": "xs_momentum_2w",
+   "group": "external",
+   "lane": "4h",
+   "genome": {
+    "kind": "gp",
+    "expr": [
+     "f",
+     "ret_84"
+    ],
+    "book": {
+     "rebal": 18,
+     "q": 0.2,
+     "wmode": "quant",
+     "neutral": "dollar",
+     "invvol": false,
+     "smooth": 0.0,
+     "univ": 50,
+     "vt": false,
+     "gate": null,
+     "gate_q": 0.75,
+     "phase": 0
+    }
+   },
+   "weight": 0.25,
+   "source": "docs/prereg/FORWARD_LANE_SPEC_DRAFT.json",
+   "h1": "informative"
+  },
+  {
+   "id": "funding_rank_lineage",
+   "group": "lineage_component",
+   "lane": "4h",
+   "genome": {
+    "kind": "gp",
+    "expr": [
+     "lin",
+     0.4,
+     [
+      "neg",
+      [
+       "rank",
+       [
+        "f",
+        "fund_last"
+       ]
+      ]
+     ],
+     [
+      "lin",
+      0.6,
+      [
+       "neg",
+       [
+        "f",
+        "fund_3"
+       ]
+      ],
+      [
+       "f",
+       "fund_180"
+      ]
+     ]
+    ],
+    "book": {
+     "rebal": 18,
+     "q": 0.2,
+     "wmode": "quant",
+     "neutral": "dollar",
+     "invvol": false,
+     "smooth": 0.0,
+     "univ": 50,
+     "vt": false,
+     "gate": null,
+     "gate_q": 0.75,
+     "phase": 0
+    }
+   },
+   "weight": 0.25,
+   "source": "docs/prereg/FORWARD_LANE_SPEC_DRAFT.json",
+   "h1": "burned (lineage selected with holdout reads)"
+  },
+  {
+   "id": "size_illiq_1d_lineage",
+   "group": "lineage_component",
+   "lane": "4h",
+   "genome": {
+    "kind": "gp",
+    "expr": [
+     "lin",
+     0.5,
+     [
+      "f",
+      "range_42"
+     ],
+     [
+      "f",
+      "amihud"
+     ]
+    ],
+    "book": {
+     "rebal": 18,
+     "q": 0.2,
+     "wmode": "quant",
+     "neutral": "dollar",
+     "invvol": false,
+     "smooth": 0.0,
+     "univ": 50,
+     "vt": false,
+     "gate": null,
+     "gate_q": 0.75,
+     "phase": 0
+    }
+   },
+   "weight": 0.25,
+   "source": "docs/prereg/FORWARD_LANE_SPEC_DRAFT.json",
+   "h1": "burned (lineage selected with holdout reads)"
+  },
+  {
+   "id": "legacy_4h_270a1f5b",
+   "group": "legacy",
+   "lane": "4h",
+   "key": "270a1f5b25bbccba",
+   "genome": {
+    "book": {
+     "gate": "calm",
+     "gate_q": 0.75,
+     "invvol": false,
+     "neutral": "dollar",
+     "phase": 0,
+     "q": 0.1,
+     "rebal": 18,
+     "smooth": 0.85,
+     "univ": 30,
+     "vt": true,
+     "wmode": "quant"
+    },
+    "expr": [
+     "lin",
+     0.87,
+     [
+      "lin",
+      0.5,
+      [
+       "lin",
+       0.84,
+       [
+        "lin",
+        0.38,
+        [
+         "f",
+         "updown_42"
+        ],
+        [
+         "f",
+         "size"
+        ]
+       ],
+       [
+        "neg",
+        [
+         "sign",
+         [
+          "f",
+          "fund_chg"
+         ]
+        ]
+       ]
+      ],
+      [
+       "neg",
+       [
+        "sign",
+        [
+         "lin",
+         0.5,
+         [
+          "f",
+          "updown_42"
+         ],
+         [
+          "f",
+          "size"
+         ]
+        ]
+       ]
+      ]
+     ],
+     [
+      "z",
+      [
+       "ts_zs",
+       180,
+       [
+        "f",
+        "fund_last"
+       ]
+      ]
+     ]
+    ],
+    "kind": "gp"
+   },
+   "sources": [
+    {
+     "file": "reports/mh_latest.json",
+     "why": "elite_top1",
+     "id": 772005,
+     "fitness": 3.6946753878955225,
+     "status": "elite"
+    },
+    {
+     "file": "reports/mh_latest_v2.json",
+     "why": "elite_top1",
+     "id": 772005,
+     "fitness": 3.6946753878955225,
+     "status": "elite"
+    }
+   ],
+   "h1": "burned",
+   "reported_in_sample": {
+    "sr": 3.9467995018191053,
+    "fitness": 3.6946753878955225,
+    "pos_folds": 6,
+    "ho_sr": null
+   }
+  },
+  {
+   "id": "legacy_4h_adfac22d",
+   "group": "legacy",
+   "lane": "4h",
+   "key": "adfac22d4c219e33",
+   "genome": {
+    "book": {
+     "gate": "calm",
+     "gate_q": 0.75,
+     "invvol": true,
+     "neutral": "dollar",
+     "phase": 0,
+     "q": 0.1,
+     "rebal": 18,
+     "smooth": 0.85,
+     "univ": 30,
+     "vt": true,
+     "wmode": "quant"
+    },
+    "expr": [
+     "lin",
+     0.62,
+     [
+      "lin",
+      0.26,
+      [
+       "lin",
+       0.72,
+       [
+        "lin",
+        0.45,
+        [
+         "f",
+         "updown_42"
+        ],
+        [
+         "f",
+         "size"
+        ]
+       ],
+       [
+        "neg",
+        [
+         "sign",
+         [
+          "f",
+          "fund_chg"
+         ]
+        ]
+       ]
+      ],
+      [
+       "neg",
+       [
+        "sign",
+        [
+         "lin",
+         0.25,
+         [
+          "f",
+          "ret_1"
+         ],
+         [
+          "f",
+          "size"
+         ]
+        ]
+       ]
+      ]
+     ],
+     [
+      "neg",
+      [
+       "sign",
+       [
+        "lin",
+        0.5,
+        [
+         "f",
+         "updown_42"
+        ],
+        [
+         "f",
+         "size"
+        ]
+       ]
+      ]
+     ]
+    ],
+    "kind": "gp"
+   },
+   "sources": [
+    {
+     "file": "reports/mh_latest.json",
+     "why": "elite_top2",
+     "id": 950958,
+     "fitness": 3.6856610362596594,
+     "status": "elite"
+    }
+   ],
+   "h1": "burned",
+   "reported_in_sample": {
+    "sr": 4.0356093117921885,
+    "fitness": 3.6856610362596594,
+    "pos_folds": 6,
+    "ho_sr": null
+   }
+  },
+  {
+   "id": "legacy_4h_7cd737c0",
+   "group": "legacy",
+   "lane": "4h",
+   "key": "7cd737c0319ec55b",
+   "genome": {
+    "book": {
+     "gate": "calm",
+     "gate_q": 0.75,
+     "invvol": true,
+     "neutral": "dollar",
+     "phase": 0,
+     "q": 0.1,
+     "rebal": 18,
+     "smooth": 0.85,
+     "univ": 30,
+     "vt": true,
+     "wmode": "quant"
+    },
+    "expr": [
+     "lin",
+     0.63,
+     [
+      "lin",
+      0.24,
+      [
+       "lin",
+       0.72,
+       [
+        "lin",
+        0.45,
+        [
+         "f",
+         "updown_42"
+        ],
+        [
+         "f",
+         "size"
+        ]
+       ],
+       [
+        "neg",
+        [
+         "sign",
+         [
+          "f",
+          "fund_chg"
+         ]
+        ]
+       ]
+      ],
+      [
+       "neg",
+       [
+        "sign",
+        [
+         "lin",
+         0.25,
+         [
+          "f",
+          "ret_1"
+         ],
+         [
+          "f",
+          "size"
+         ]
+        ]
+       ]
+      ]
+     ],
+     [
+      "neg",
+      [
+       "sign",
+       [
+        "lin",
+        0.5,
+        [
+         "f",
+         "updown_42"
+        ],
+        [
+         "f",
+         "size"
+        ]
+       ]
+      ]
+     ]
+    ],
+    "kind": "gp"
+   },
+   "sources": [
+    {
+     "file": "reports/mh_latest_v2.json",
+     "why": "elite_top2",
+     "id": 981308,
+     "fitness": 3.673324561343533,
+     "status": "elite"
+    }
+   ],
+   "h1": "burned",
+   "reported_in_sample": {
+    "sr": 4.058393528276432,
+    "fitness": 3.673324561343533,
+    "pos_folds": 6,
+    "ho_sr": null
+   }
+  },
+  {
+   "id": "legacy_1h_b48b9286",
+   "group": "legacy",
+   "lane": "1h",
+   "key": "b48b9286a790cd3f",
+   "genome": {
+    "book": {
+     "gate": "calm",
+     "gate_q": 0.75,
+     "invvol": false,
+     "neutral": "dollar",
+     "phase": 21,
+     "q": 0.15,
+     "rebal": 24,
+     "smooth": 0.7,
+     "univ": 30,
+     "vt": true,
+     "wmode": "rank"
+    },
+    "expr": [
+     "lin",
+     0.81,
+     [
+      "lin",
+      0.46,
+      [
+       "max",
+       [
+        "f",
+        "oi_turn"
+       ],
+       [
+        "z",
+        [
+         "ts_mean",
+         720,
+         [
+          "f",
+          "beta"
+         ]
+        ]
+       ]
+      ],
+      [
+       "lin",
+       0.52,
+       [
+        "lin",
+        0.15,
+        [
+         "f",
+         "updown_42"
+        ],
+        [
+         "lin",
+         0.93,
+         [
+          "f",
+          "size"
+         ],
+         [
+          "f",
+          "ret_1"
+         ]
+        ]
+       ],
+       [
+        "lin",
+        0.52,
+        [
+         "lin",
+         0.09,
+         [
+          "f",
+          "ret_1"
+         ],
+         [
+          "f",
+          "size"
+         ]
+        ],
+        [
+         "rank",
+         [
+          "f",
+          "turn_shock_1"
+         ]
+        ]
+       ]
+      ]
+     ],
+     [
+      "abs",
+      [
+       "f",
+       "ret_84"
+      ]
+     ]
+    ],
+    "kind": "gp"
+   },
+   "sources": [
+    {
+     "file": "reports/mh_latest_1h.json",
+     "why": "elite_top1",
+     "id": 689819,
+     "fitness": 3.3602502090348687,
+     "status": "elite"
+    },
+    {
+     "file": "reports/mh_latest_v2_1h.json",
+     "why": "elite_top1",
+     "id": 689819,
+     "fitness": 3.3602502090348687,
+     "status": "elite"
+    }
+   ],
+   "h1": "burned",
+   "reported_in_sample": {
+    "sr": 3.6176803803927284,
+    "fitness": 3.3602502090348687,
+    "pos_folds": 6,
+    "ho_sr": 1.8907188717873755
+   }
+  },
+  {
+   "id": "legacy_1h_e34ebe58",
+   "group": "legacy",
+   "lane": "1h",
+   "key": "e34ebe58a75d58ac",
+   "genome": {
+    "book": {
+     "gate": "calm",
+     "gate_q": 0.75,
+     "invvol": false,
+     "neutral": "dollar",
+     "phase": 21,
+     "q": 0.15,
+     "rebal": 24,
+     "smooth": 0.85,
+     "univ": 30,
+     "vt": true,
+     "wmode": "quant"
+    },
+    "expr": [
+     "lin",
+     0.52,
+     [
+      "max",
+      [
+       "f",
+       "oi_turn"
+      ],
+      [
+       "z",
+       [
+        "f",
+        "range_42"
+       ]
+      ]
+     ],
+     [
+      "lin",
+      0.56,
+      [
+       "lin",
+       0.67,
+       [
+        "lin",
+        0.23,
+        [
+         "neg",
+         [
+          "f",
+          "skew_42"
+         ]
+        ],
+        [
+         "f",
+         "size"
+        ]
+       ],
+       [
+        "f",
+        "turn_shock_1"
+       ]
+      ],
+      [
+       "lin",
+       0.72,
+       [
+        "lin",
+        0.82,
+        [
+         "f",
+         "size"
+        ],
+        [
+         "f",
+         "ret_1"
+        ]
+       ],
+       [
+        "abs",
+        [
+         "f",
+         "ret_84"
+        ]
+       ]
+      ]
+     ]
+    ],
+    "kind": "gp"
+   },
+   "sources": [
+    {
+     "file": "reports/mh_latest_1h.json",
+     "why": "elite_top2",
+     "id": 980537,
+     "fitness": 3.3059836290791105,
+     "status": "elite"
+    }
+   ],
+   "h1": "burned",
+   "reported_in_sample": {
+    "sr": 3.629214164815489,
+    "fitness": 3.3059836290791105,
+    "pos_folds": 6,
+    "ho_sr": null
+   }
+  },
+  {
+   "id": "legacy_1h_3eb4e4a5",
+   "group": "legacy",
+   "lane": "1h",
+   "key": "3eb4e4a577c581e0",
+   "genome": {
+    "book": {
+     "gate": "calm",
+     "gate_q": 0.9,
+     "invvol": true,
+     "neutral": "beta",
+     "phase": 6,
+     "q": 0.2,
+     "rebal": 72,
+     "smooth": 0.85,
+     "univ": 150,
+     "vt": true,
+     "wmode": "rank"
+    },
+    "expr": [
+     "lin",
+     0.53,
+     [
+      "lin",
+      0.43,
+      [
+       "lin",
+       0.37,
+       [
+        "neg",
+        [
+         "rank",
+         [
+          "f",
+          "fund_last"
+         ]
+        ]
+       ],
+       [
+        "ts_std",
+        24,
+        [
+         "z",
+         [
+          "f",
+          "prem"
+         ]
+        ]
+       ]
+      ],
+      [
+       "neg",
+       [
+        "ssqrt",
+        [
+         "f",
+         "fund_3"
+        ]
+       ]
+      ]
+     ],
+     [
+      "lin",
+      0.49,
+      [
+       "neg",
+       [
+        "rank",
+        [
+         "f",
+         "fund_last"
+        ]
+       ]
+      ],
+      [
+       "lin",
+       0.84,
+       [
+        "f",
+        "fund_180"
+       ],
+       [
+        "neg",
+        [
+         "rank",
+         [
+          "f",
+          "fund_18"
+         ]
+        ]
+       ]
+      ]
+     ]
+    ],
+    "kind": "gp"
+   },
+   "sources": [
+    {
+     "file": "reports/mh_latest_v2_1h.json",
+     "why": "promoted",
+     "id": 1063522,
+     "fitness": 2.766885529444805,
+     "status": "promoted"
+    }
+   ],
+   "h1": "burned",
+   "reported_in_sample": {
+    "sr": 3.486688985324487,
+    "fitness": 2.766885529444805,
+    "pos_folds": 6,
+    "ho_sr": 1.894416021964095
+   }
+  },
+  {
+   "id": "legacy_1h_8a4c5df4",
+   "group": "legacy",
+   "lane": "1h",
+   "key": "8a4c5df44e75cff1",
+   "genome": {
+    "book": {
+     "gate": "calm",
+     "gate_q": 0.75,
+     "invvol": false,
+     "neutral": "dollar",
+     "phase": 21,
+     "q": 0.15,
+     "rebal": 24,
+     "smooth": 0.85,
+     "univ": 30,
+     "vt": true,
+     "wmode": "quant"
+    },
+    "expr": [
+     "lin",
+     0.79,
+     [
+      "lin",
+      0.46,
+      [
+       "max",
+       [
+        "f",
+        "oi_turn"
+       ],
+       [
+        "z",
+        [
+         "ts_mean",
+         720,
+         [
+          "f",
+          "beta"
+         ]
+        ]
+       ]
+      ],
+      [
+       "lin",
+       0.54,
+       [
+        "lin",
+        0.29,
+        [
+         "f",
+         "updown_42"
+        ],
+        [
+         "lin",
+         0.76,
+         [
+          "f",
+          "size"
+         ],
+         [
+          "f",
+          "resid_1"
+         ]
+        ]
+       ],
+       [
+        "lin",
+        0.52,
+        [
+         "lin",
+         0.95,
+         [
+          "f",
+          "size"
+         ],
+         [
+          "f",
+          "minret_42"
+         ]
+        ],
+        [
+         "rank",
+         [
+          "f",
+          "turn_shock_1"
+         ]
+        ]
+       ]
+      ]
+     ],
+     [
+      "abs",
+      [
+       "f",
+       "resid_84"
+      ]
+     ]
+    ],
+    "kind": "gp"
+   },
+   "sources": [
+    {
+     "file": "reports/mh_latest_v2_1h.json",
+     "why": "elite_top2",
+     "id": 1062415,
+     "fitness": 3.3143502198080634,
+     "status": "elite"
+    }
+   ],
+   "h1": "burned",
+   "reported_in_sample": {
+    "sr": 3.684582627139618,
+    "fitness": 3.3143502198080634,
+    "pos_folds": 6,
+    "ho_sr": null
+   }
+  },
+  {
+   "id": "legacy_1d_a1856c55",
+   "group": "legacy",
+   "lane": "1d",
+   "key": "a1856c55c53bc0de",
+   "genome": {
+    "book": {
+     "gate": null,
+     "gate_q": 0.75,
+     "invvol": false,
+     "neutral": "beta",
+     "phase": 0,
+     "q": 0.1,
+     "rebal": 3,
+     "smooth": 0.0,
+     "univ": 100,
+     "vt": true,
+     "wmode": "quant"
+    },
+    "expr": [
+     "add",
+     [
+      "max",
+      [
+       "lin",
+       0.76,
+       [
+        "lin",
+        0.82,
+        [
+         "lin",
+         0.86,
+         [
+          "f",
+          "oi_turn"
+         ],
+         [
+          "f",
+          "resid_84"
+         ]
+        ],
+        [
+         "f",
+         "amihud"
+        ]
+       ],
+       [
+        "neg",
+        [
+         "f",
+         "fund_last"
+        ]
+       ]
+      ],
+      [
+       "f",
+       "amihud"
+      ]
+     ],
+     [
+      "lin",
+      0.54,
+      [
+       "ssqrt",
+       [
+        "max",
+        [
+         "f",
+         "amihud"
+        ],
+        [
+         "ts_delta",
+         14,
+         [
+          "f",
+          "beta"
+         ]
+        ]
+       ]
+      ],
+      [
+       "lin",
+       0.2,
+       [
+        "ssqrt",
+        [
+         "f",
+         "size"
+        ]
+       ],
+       [
+        "f",
+        "range_42"
+       ]
+      ]
+     ]
+    ],
+    "kind": "gp"
+   },
+   "sources": [
+    {
+     "file": "reports/mh_latest_1d.json",
+     "why": "elite_top1",
+     "id": 989718,
+     "fitness": 4.055634009066867,
+     "status": "elite"
+    }
+   ],
+   "h1": "burned",
+   "reported_in_sample": {
+    "sr": 4.375721703313717,
+    "fitness": 4.055634009066867,
+    "pos_folds": 6,
+    "ho_sr": null
+   }
+  },
+  {
+   "id": "legacy_1d_e886c3ca",
+   "group": "legacy",
+   "lane": "1d",
+   "key": "e886c3cac1575502",
+   "genome": {
+    "book": {
+     "gate": null,
+     "gate_q": 0.6,
+     "invvol": false,
+     "neutral": "dollar",
+     "phase": 0,
+     "q": 0.1,
+     "rebal": 3,
+     "smooth": 0.0,
+     "univ": 100,
+     "vt": false,
+     "wmode": "quant"
+    },
+    "expr": [
+     "add",
+     [
+      "max",
+      [
+       "lin",
+       0.69,
+       [
+        "lin",
+        0.93,
+        [
+         "lin",
+         0.79,
+         [
+          "f",
+          "oi_turn"
+         ],
+         [
+          "f",
+          "range_180"
+         ]
+        ],
+        [
+         "lin",
+         0.14,
+         [
+          "f",
+          "ret_180"
+         ],
+         [
+          "f",
+          "resid_84"
+         ]
+        ]
+       ],
+       [
+        "neg",
+        [
+         "f",
+         "fund_last"
+        ]
+       ]
+      ],
+      [
+       "f",
+       "amihud"
+      ]
+     ],
+     [
+      "lin",
+      0.54,
+      [
+       "ssqrt",
+       [
+        "max",
+        [
+         "f",
+         "amihud"
+        ],
+        [
+         "ts_delta",
+         14,
+         [
+          "f",
+          "beta"
+         ]
+        ]
+       ]
+      ],
+      [
+       "f",
+       "range_42"
+      ]
+     ]
+    ],
+    "kind": "gp"
+   },
+   "sources": [
+    {
+     "file": "reports/mh_latest_1d.json",
+     "why": "elite_top2",
+     "id": 931150,
+     "fitness": 4.0503736269432205,
+     "status": "elite"
+    },
+    {
+     "file": "reports/mh_latest_v2_1d.json",
+     "why": "elite_top2",
+     "id": 929488,
+     "fitness": 4.0503736269432205,
+     "status": "elite"
+    }
+   ],
+   "h1": "burned",
+   "reported_in_sample": {
+    "sr": 4.037823096264879,
+    "fitness": 4.0503736269432205,
+    "pos_folds": 6,
+    "ho_sr": null
+   }
+  },
+  {
+   "id": "legacy_1d_38d6e58d",
+   "group": "legacy",
+   "lane": "1d",
+   "key": "38d6e58d644f0507",
+   "genome": {
+    "book": {
+     "gate": null,
+     "gate_q": 0.75,
+     "invvol": false,
+     "neutral": "beta",
+     "phase": 0,
+     "q": 0.1,
+     "rebal": 3,
+     "smooth": 0.0,
+     "univ": 100,
+     "vt": true,
+     "wmode": "quant"
+    },
+    "expr": [
+     "add",
+     [
+      "max",
+      [
+       "lin",
+       0.76,
+       [
+        "lin",
+        0.82,
+        [
+         "lin",
+         0.86,
+         [
+          "f",
+          "oi_turn"
+         ],
+         [
+          "f",
+          "resid_84"
+         ]
+        ],
+        [
+         "f",
+         "amihud"
+        ]
+       ],
+       [
+        "neg",
+        [
+         "f",
+         "fund_last"
+        ]
+       ]
+      ],
+      [
+       "f",
+       "amihud"
+      ]
+     ],
+     [
+      "lin",
+      0.54,
+      [
+       "ssqrt",
+       [
+        "max",
+        [
+         "f",
+         "amihud"
+        ],
+        [
+         "ts_delta",
+         14,
+         [
+          "f",
+          "beta"
+         ]
+        ]
+       ]
+      ],
+      [
+       "lin",
+       0.21,
+       [
+        "ssqrt",
+        [
+         "f",
+         "size"
+        ]
+       ],
+       [
+        "f",
+        "range_42"
+       ]
+      ]
+     ]
+    ],
+    "kind": "gp"
+   },
+   "sources": [
+    {
+     "file": "reports/mh_latest_v2_1d.json",
+     "why": "elite_top1",
+     "id": 988555,
+     "fitness": 4.051232161693213,
+     "status": "elite"
+    }
+   ],
+   "h1": "burned",
+   "reported_in_sample": {
+    "sr": 4.3616173160436436,
+    "fitness": 4.051232161693213,
+    "pos_folds": 6,
+    "ho_sr": null
+   }
+  }
+ ]
+}

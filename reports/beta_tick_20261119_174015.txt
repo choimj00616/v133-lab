@@ -1,0 +1,22 @@
+trades 376815 / symbols 108
+tick rows 3224477
+attributed 23413/376815 trades
+
+== families (min 200 trades, 2s tick benchmark) ==
+        family    n    net  gross  bench  alpha_tw  alpha_cm  ci_lo  ci_hi  clusters   hold          ci
+    swing_flow  784 -17.61   -6.6   -4.9     -1.69     -1.68   -1.8   -1.5       344 1441.0 [-1.8,-1.5]
+      v133_ext  518 -12.99   -2.0   -0.3     -1.70     -1.70   -1.8   -1.6       423  874.0 [-1.8,-1.6]
+   whale_burst  743 -15.11   -4.1   -2.0     -2.10     -2.31   -2.6   -2.0       278  410.0 [-2.6,-2.0]
+  v133_ext_src 8900 -17.07   -6.1   -2.7     -3.33     -4.31   -4.5   -4.1      1622  398.0 [-4.5,-4.1]
+    v133_swing 8948 -14.00   -3.0    1.6     -4.63     -4.65   -4.8   -4.5      5166  892.0 [-4.8,-4.5]
+v133_swing_mtf  689 -12.83   -1.8    3.1     -4.98     -4.97   -5.3   -4.7       656  789.0 [-5.3,-4.7]
+   swing_break  717 -20.00   -9.0   -3.3     -5.68     -5.34   -5.7   -5.0       437  765.0 [-5.7,-5.0]
+funding_settle  406 -14.74   -3.7    2.0     -5.79     -5.88   -6.2   -5.5       208  214.0 [-6.2,-5.5]
+     swing_atr 1669 -17.35   -6.3    0.1     -6.42     -6.45   -6.7   -6.2      1130 1038.0 [-6.7,-6.2]
+
+== v133_swing sides (tick) ==
+side=-1 n=5339 gross=-3.6 bench=+0.5 alpha_tw=-4.07 alpha_cm=-4.14 CI[-4.3,-4.0]
+side=+1 n=3609 gross=-2.1 bench=+3.4 alpha_tw=-5.47 alpha_cm=-5.29 CI[-5.4,-5.1]
+
+== whole pool ==
+n=23413 gross=-4.71 bench=-0.63 alpha_tw=-4.08 alpha_cm=-4.70 CI[-4.8,-4.6] cluster_mean_net=-14.42

@@ -1,0 +1,47 @@
+{
+ "date": "2026-11-20",
+ "db": {
+  "V1": {
+   "best_mean": 3.6055,
+   "cycles": 19,
+   "dN_mean": 4713.9474,
+   "dedup": 338,
+   "dur_mean": 1366.7689,
+   "gate_v3_sum": null,
+   "gates": 364,
+   "gen_hi": 196,
+   "gen_lo": 178,
+   "n_errors": 0,
+   "n_new": 480,
+   "n_prom": 0,
+   "rho_mean": 0.7458,
+   "v3_pass": null
+  },
+  "V2": {
+   "best_mean": 3.6947,
+   "cycles": 1,
+   "dN_mean": 3530.0,
+   "dedup": 12,
+   "dur_mean": 1395.6051,
+   "gate_v3_sum": null,
+   "gates": 13,
+   "gen_hi": 196,
+   "gen_lo": 196,
+   "n_errors": 0,
+   "n_new": 13,
+   "n_prom": 0,
+   "rho_mean": 0.5531,
+   "v3_pass": null
+  }
+ },
+ "gate_verdicts": {
+  "V1": {
+   "gated_out": 26,
+   "skipped_dup": 338
+  },
+  "V2": {
+   "gated_out": 1,
+   "skipped_dup": 12
+  }
+ }
+}

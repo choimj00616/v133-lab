@@ -1,0 +1,29 @@
+{
+ "t_ret_ms": 1795140696008,
+ "t_ret_iso": "2026-11-20T11:11:36+09:00",
+ "retired": [
+  "v133_seq_liq_flip_burst_g15_10",
+  "v133_seq_liq_flip_burst_g15_11",
+  "v133_seq_liq_flip_burst_g15_12",
+  "v133_seq_liq_flip_burst_g15_13",
+  "v133_seq_liq_flip_burst_g15_14",
+  "v133_seq_liq_flip_burst_g15_15",
+  "v133_seq_liq_flip_burst_g15_17",
+  "v133_seq_liq_flip_burst_g15_18",
+  "v133_seq_liq_flip_burst_g15_2",
+  "v133_seq_liq_flip_burst_g15_23",
+  "v133_seq_liq_flip_burst_g15_3",
+  "v133_seq_liq_flip_burst_g15_4",
+  "v133_seq_liq_flip_burst_g15_5",
+  "v133_seq_liq_flip_burst_g15_6",
+  "v133_seq_liq_flip_burst_g15_8",
+  "v133_seq_liq_flip_burst_g15_9"
+ ],
+ "keep": "v133_seq_liq_flip_burst_g15",
+ "backup_sha256": "3b923fe9f21ee5e55591957ce703d0211ad9ab64aa531398a5f298cfcd7a5e3f",
+ "backup": "/opt/v133_evo/reports/arena_dedup_20261120.json",
+ "allow_near": [
+  "v133_seq_liq_flip_burst_g15_3"
+ ],
+ "pop_change": "2026-11-20T11:11:36+09:00 arena -16"
+}

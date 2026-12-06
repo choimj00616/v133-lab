@@ -1,0 +1,13 @@
+[Unit]
+Description=V133 EVO mh paper - 4 h lane, 67 min after each 4 h UTC bar end (KST 02,06,10,14,18,22:07)
+
+[Timer]
+OnCalendar=*-*-* 02,06,10,14,18,22:07:00 Asia/Seoul
+Persistent=true
+RandomizedDelaySec=45s
+FixedRandomDelay=true
+AccuracySec=1m
+Unit=v133-evo-mh-paper@4h.service
+
+[Install]
+WantedBy=timers.target

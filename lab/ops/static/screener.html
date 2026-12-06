@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>신호 스크리너 · V133 연구실</title>
+<style>
+:root{--bg:#0b0f14;--panel:#121923;--panel2:#18212d;--line:#243142;--text:#dce6f1;--mute:#8a9bb0;--ok:#3ccf8e;--warn:#f2b54b;--bad:#ef5b5b;--acc:#5aa9ff;--pos:#3ccf8e;--neg:#ef6b6b}
+*{box-sizing:border-box}html,body{overflow-x:hidden}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif}
+header{position:sticky;top:0;z-index:5;background:rgba(11,15,20,.94);border-bottom:1px solid var(--line);padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+header h1{font-size:17px;margin:0}
+a{color:var(--acc)}
+.nav a{font-size:12px;text-decoration:none;padding:3px 9px;border:1px solid var(--line);border-radius:6px;color:var(--mute)}
+.pill{font-size:12px;color:var(--mute);padding:3px 10px;border:1px solid var(--line);border-radius:999px;background:var(--panel2)}
+main{max-width:1400px;margin:0 auto;padding:12px 16px 60px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:12px 0;min-width:0}
+.card h2{font-size:14.5px;margin:0 0 8px;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.card h2 small{color:var(--mute);font-weight:400;font-size:12px}
+.strats{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:6px}
+.strat{display:flex;gap:8px;align-items:flex-start;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:var(--panel2);cursor:pointer;min-width:0}
+.strat input{margin-top:3px}
+.strat .lab{font-size:13px;font-weight:600}
+.strat .st{font-size:11.5px;color:var(--mute)}
+.key{font:11px/1.3 ui-monospace,Menlo,monospace;color:#b9cbe0;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:4px 10px;font-size:12.5px;cursor:pointer}
+.btn.on{border-color:var(--acc);color:var(--acc)}
+input[type=search]{background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:6px;padding:5px 9px;font-size:13px;min-width:0;width:160px}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th,td{padding:5px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle;white-space:nowrap}
+th{color:var(--mute);font-weight:500;font-size:11.5px}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.badge{display:inline-block;padding:1px 7px;border-radius:5px;font-size:11.5px;border:1px solid var(--line);background:var(--panel2)}
+.b-buy{color:var(--pos);border-color:#1f6b4b;background:#0f2219}.b-sell{color:var(--neg);border-color:#7a2b2b;background:#241113}
+.b-exit{color:var(--mute)}.b-hold{color:#7f93aa;border-style:dashed}.b-flip{color:var(--warn);border-color:#7a5a1f}
+.chip{display:inline-block;font-size:11px;padding:1px 6px;border-radius:4px;margin:1px 2px;background:#13261d;color:#8fe0b7;text-decoration:none}
+.chip.s{background:#2a1618;color:#f3a1a1}
+.coin{font-weight:600;color:var(--text);text-decoration:none}
+.mute{color:var(--mute)}.tiny{font-size:11px}
+.note{font-size:12px;color:var(--mute);margin-top:6px}
+.err{color:var(--bad);font-size:12px}
+.day{background:#0f151d;color:var(--mute);font-size:11.5px}
+@media(max-width:600px){.hide-s{display:none}th,td{padding:4px 3px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>신호 스크리너</h1>
+  <span class="nav"><a href="/">현황</a> <a href="/chart">차트</a></span>
+  <span class="pill" id="upd">불러오는 중…</span>
+</header>
+<main>
+<div id="errs"></div>
+<div class="card"><h2>전략 고르기 <small>기본: 코인 탐색 전체(상위 50·100·200) 시험 구간 t 1·2·3위 · 매시 자동 갱신</small></h2>
+  <div id="strats" class="strats"></div>
+  <div class="row" style="margin-top:8px"><span class="tiny mute">기간</span>
+    <span id="periods"></span>
+    <span class="tiny mute" style="margin-left:8px">신호 종류</span>
+    <button class="btn on" data-f="new" type="button">신규</button><button class="btn on" data-f="exit" type="button">청산·전환</button><button class="btn" data-f="hold" type="button">유지</button>
+    <input type="search" id="q" placeholder="코인 검색" autocomplete="off">
+  </div>
+</div>
+<div class="card"><h2>지금 보유 <small id="holdAt"></small></h2><div class="tw" id="holds"></div>
+  <div class="note">점수 = 매수 전략 수 − 매도 전략 수. 여러 전략이 같은 방향이면 위에 옵니다. 코인을 누르면 차트로 갑니다.</div></div>
+<div class="card"><h2>신호 기록 <small>언제 · 어느 코인에 · 어떤 신호 (최신순)</small></h2><div class="tw" id="events"></div>
+  <div class="note">결정 시각 = 매주 금 00:00 UTC 4시간 봉(09:00 KST)에서 계산. 연구실 규칙상 진입은 다음 봉 종가(결정 + 8시간, 17:00 KST). 신호만 보여 줍니다(수익 계산 없음) · 통과 전략 아님(관찰용).</div></div>
+</main>
+<script>
+(() => {
+'use strict';
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const LS = { get(k) { try { return localStorage.getItem('lab.scr.' + k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem('lab.scr.' + k, v); } catch (e) {} } };
+const kst = (ms) => { const d = new Date(ms + 9 * 3600e3); return d.toISOString().slice(5, 16).replace('T', ' ').replace('-', '.'); };
+const st = { strategies: [], sel: null, n: +(LS.get('n') || 8), f: { new: true, exit: true, hold: false }, q: '', data: null };
+try { const s = JSON.parse(LS.get('sel') || 'null'); if (Array.isArray(s)) st.sel = s; } catch (e) {}
+try { const f = JSON.parse(LS.get('f') || 'null'); if (f) st.f = f; } catch (e) {}
+const cls = (ev) => ev.startsWith('신규 매수') || ev === '매도→매수' ? 'b-buy' : ev.startsWith('신규 매도') || ev === '매수→매도' ? 'b-sell' : ev.endsWith('유지') ? 'b-hold' : 'b-exit';
+const kindOf = (ev) => ev.startsWith('신규') ? 'new' : ev.endsWith('유지') ? 'hold' : 'exit';
+function badge(s) {
+  if (s.kind === 'search_rank') return s.current_rank ? `<span class="badge b-flip">전체 ${s.current_rank}위</span>` : '<span class="badge">이전 상위 3</span>';
+  if (s.kind === 'frozen') return '<span class="badge b-buy">고정 후보</span>';
+  return s.is_current_top ? '<span class="badge">탐색별 1위</span>' : '<span class="badge">이전 1위</span>';
+}
+async function getJson(u) { const r = await fetch(u, { cache: 'no-store' }); if (!r.ok) throw new Error(r.status); return r.json(); }
+function renderStrats() {
+  const sel = new Set(st.sel || []);
+  $('strats').innerHTML = st.strategies.map((s) => `<label class="strat"><input type="checkbox" data-id="${esc(s.id)}" ${sel.has(s.id) ? 'checked' : ''}><span style="min-width:0;flex:1"><span class="lab">${esc(s.label || s.id)}</span> ${badge(s)}<div class="st">${esc(s.status || '')}</div><span class="key" title="${esc(s.key)}">${esc(s.key)}</span></span></label>`).join('');
+  $('periods').innerHTML = [4, 8, 12, 26].map((n) => `<button class="btn${n === st.n ? ' on' : ''}" data-n="${n}" type="button">최근 ${n}회</button>`).join(' ');
+}
+function chartLink(sid, b) { return `/chart?s=${encodeURIComponent(sid)}&b=${encodeURIComponent(b)}&tf=240`; }
+function render() {
+  const d = st.data; if (!d) return;
+  const lab = {}; (d.strategies || []).forEach((s) => { lab[s.id] = s.kind === 'search_rank' && s.current_rank ? `${s.current_rank}위` : (s.id.startsWith('rank_') ? '이전3' : s.id.replace('top_', '1위 ')); });
+  const q = st.q.trim().toUpperCase();
+  const hs = (d.holdings || []).filter((h) => !q || h.base.includes(q));
+  $('holdAt').textContent = d.events && d.events.length ? '최근 결정 ' + kst(Math.max(...d.events.map((e) => e.t))) + ' KST' : '';
+  $('holds').innerHTML = hs.length ? `<table><tr><th>코인</th><th class="n">점수</th><th>매수 전략</th><th>매도 전략</th></tr>${hs.map((h) => {
+    const sid = (h.long[0] || h.short[0]);
+    return `<tr><td><a class="coin" href="${chartLink(sid, h.base)}">${esc(h.base)}</a></td><td class="n ${h.score > 0 ? '' : ''}" style="color:${h.score > 0 ? 'var(--pos)' : h.score < 0 ? 'var(--neg)' : 'var(--mute)'}">${h.score > 0 ? '+' : ''}${h.score}</td><td>${h.long.map((s) => `<a class="chip" href="${chartLink(s, h.base)}">${esc(lab[s] || s)}</a>`).join('')}</td><td>${h.short.map((s) => `<a class="chip s" href="${chartLink(s, h.base)}">${esc(lab[s] || s)}</a>`).join('')}</td></tr>`; }).join('')}</table>` : '<div class="tiny mute">보유 없음</div>';
+  const evs = (d.events || []).filter((e) => st.f[kindOf(e.event)] && (!q || e.base.includes(q)));
+  let lastT = null, rows = '';
+  for (const e of evs.slice(0, 1500)) {
+    if (e.t !== lastT) { rows += `<tr class="day"><td colspan="6">결정 ${kst(e.t)} KST · 진입 ${e.exec_t ? kst(e.exec_t + 4 * 3600e3) : '–'} KST (다음 봉 종가)</td></tr>`; lastT = e.t; }
+    rows += `<tr><td class="hide-s tiny mute">${kst(e.t)}</td><td><a class="coin" href="${chartLink(e.strategy, e.base)}">${esc(e.base)}</a></td><td><span class="badge ${cls(e.event)}">${esc(e.event)}</span></td><td>${esc(lab[e.strategy] || e.strategy)}</td><td class="n">${e.rank == null ? '–' : e.rank.toFixed(2)}</td><td class="n hide-s tiny mute">${e.n}</td></tr>`;
+  }
+  $('events').innerHTML = evs.length ? `<table><tr><th class="hide-s">결정</th><th>코인</th><th>신호</th><th>전략</th><th class="n">순위(0~1)</th><th class="n hide-s">비교 코인 수</th></tr>${rows}</table>` : '<div class="tiny mute">조건에 맞는 신호가 없습니다</div>';
+}
+async function load() {
+  try {
+    const a = await getJson('/api/strategies'); st.strategies = a.strategies || [];
+    if (!st.sel) st.sel = st.strategies.filter((s) => s.kind === 'search_rank' && s.current_rank).sort((x, y) => x.current_rank - y.current_rank).map((s) => s.id);
+    st.sel = st.sel.filter((id) => st.strategies.some((s) => s.id === id));
+    if (!st.sel.length) st.sel = st.strategies.filter((s) => s.kind === 'search_rank' && s.current_rank).map((s) => s.id);
+    renderStrats();
+    const d = await getJson(`/api/screener?ids=${encodeURIComponent(st.sel.join(','))}&n=${st.n}`);
+    st.data = d; $('upd').textContent = '갱신 ' + new Date().toLocaleTimeString('ko-KR'); $('errs').innerHTML = ''; render();
+  } catch (e) { $('errs').innerHTML = `<div class="err">불러오지 못했습니다 (${esc(e.message)}). 1분 뒤 다시 시도합니다.</div>`; }
+}
+$('strats').addEventListener('change', (e) => { const id = e.target.dataset.id; if (!id) return; const s = new Set(st.sel); e.target.checked ? s.add(id) : s.delete(id); st.sel = [...s]; LS.set('sel', JSON.stringify(st.sel)); load(); });
+$('periods').addEventListener('click', (e) => { const n = +e.target.dataset.n; if (!n) return; st.n = n; LS.set('n', n); load(); });
+document.querySelectorAll('[data-f]').forEach((b) => { b.classList.toggle('on', !!st.f[b.dataset.f]); b.addEventListener('click', () => { st.f[b.dataset.f] = !st.f[b.dataset.f]; b.classList.toggle('on'); LS.set('f', JSON.stringify(st.f)); render(); }); });
+$('q').addEventListener('input', (e) => { st.q = e.target.value; render(); });
+load(); setInterval(() => { if (!document.hidden) load(); }, 60000);
+})();
+</script>
+</body>
+</html>

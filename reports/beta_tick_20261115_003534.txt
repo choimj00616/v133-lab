@@ -1,0 +1,12 @@
+trades 91959 / symbols 77
+tick rows 13700
+attributed 211/91959 trades
+
+== families (min 200 trades, 2s tick benchmark) ==
+
+== v133_swing sides (tick) ==
+side=-1 n=36 gross=-30.3 bench=+20.2 alpha_tw=-50.55 alpha_cm=-41.91 CI[-55.0,-26.6]
+side=+1 n=3 gross=-68.8 bench=-60.9 alpha_tw=-7.94 alpha_cm=+nan CI[+nan,+nan]
+
+== whole pool ==
+n=211 gross=-7.03 bench=+7.53 alpha_tw=-14.56 alpha_cm=-14.18 CI[-22.7,-5.9] cluster_mean_net=-19.03

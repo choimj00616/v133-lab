@@ -1,0 +1,555 @@
+{
+ "history_rows": 1032336,
+ "results": [
+  {
+   "name": "swing_flow_j",
+   "family": "swing_flow",
+   "hold": 14400.0,
+   "horizon": "swing",
+   "trades": 9,
+   "exp_bps": 170.484,
+   "win_rate": 0.8889,
+   "tstat": 2.429,
+   "error": null
+  },
+  {
+   "name": "swing_flow_e",
+   "family": "swing_flow",
+   "hold": 7200.0,
+   "horizon": "swing",
+   "trades": 24,
+   "exp_bps": 95.471,
+   "win_rate": 0.7083,
+   "tstat": 3.411,
+   "error": null
+  },
+  {
+   "name": "swing_mtf_d",
+   "family": "swing_mtf",
+   "hold": 10800.0,
+   "horizon": "swing",
+   "trades": 224,
+   "exp_bps": 94.167,
+   "win_rate": 0.5402,
+   "tstat": 3.998,
+   "error": null
+  },
+  {
+   "name": "v133sw_uc_vp",
+   "family": "v133_ext_src",
+   "hold": 14400.0,
+   "horizon": "swing",
+   "trades": 19,
+   "exp_bps": 91.571,
+   "win_rate": 0.6842,
+   "tstat": 2.896,
+   "error": null
+  },
+  {
+   "name": "swing_mtf_h",
+   "family": "swing_mtf",
+   "hold": 7200.0,
+   "horizon": "swing",
+   "trades": 221,
+   "exp_bps": 87.921,
+   "win_rate": 0.543,
+   "tstat": 4.62,
+   "error": null
+  },
+  {
+   "name": "swing_mtf_e",
+   "family": "swing_mtf",
+   "hold": 7200.0,
+   "horizon": "swing",
+   "trades": 25,
+   "exp_bps": 85.28,
+   "win_rate": 0.64,
+   "tstat": 3.063,
+   "error": null
+  },
+  {
+   "name": "v133sw_dl_kl_ow",
+   "family": "v133_ext_src",
+   "hold": 10800.0,
+   "horizon": "swing",
+   "trades": 146,
+   "exp_bps": 44.865,
+   "win_rate": 0.5342,
+   "tstat": 4.45,
+   "error": null
+  },
+  {
+   "name": "swing_break_f",
+   "family": "swing_break",
+   "hold": 21600.0,
+   "horizon": "swing",
+   "trades": 24,
+   "exp_bps": 43.146,
+   "win_rate": 0.375,
+   "tstat": 0.5,
+   "error": null
+  },
+  {
+   "name": "v133sw_liq_vp",
+   "family": "v133_ext_src",
+   "hold": 21600.0,
+   "horizon": "swing",
+   "trades": 309,
+   "exp_bps": 40.383,
+   "win_rate": 0.5113,
+   "tstat": 4.9,
+   "error": null
+  },
+  {
+   "name": "swing_break_g",
+   "family": "swing_break",
+   "hold": 7200.0,
+   "horizon": "swing",
+   "trades": 5,
+   "exp_bps": 39.806,
+   "win_rate": 0.4,
+   "tstat": 0.406,
+   "error": null
+  },
+  {
+   "name": "v133swmtf_dl_ow",
+   "family": "v133_swing_mtf",
+   "hold": 10800.0,
+   "horizon": "swing",
+   "trades": 143,
+   "exp_bps": 29.804,
+   "win_rate": 0.5315,
+   "tstat": 3.305,
+   "error": null
+  },
+  {
+   "name": "swing_flow_b",
+   "family": "swing_flow",
+   "hold": 3600.0,
+   "horizon": "swing",
+   "trades": 35,
+   "exp_bps": 28.639,
+   "win_rate": 0.6286,
+   "tstat": 1.431,
+   "error": null
+  },
+  {
+   "name": "swing_mtf_i",
+   "family": "swing_mtf",
+   "hold": 43200.0,
+   "horizon": "swing",
+   "trades": 322,
+   "exp_bps": 24.333,
+   "win_rate": 0.4472,
+   "tstat": 3.272,
+   "error": null
+  },
+  {
+   "name": "v133swmtf_liq_dl",
+   "family": "v133_swing_mtf",
+   "hold": 14400.0,
+   "horizon": "swing",
+   "trades": 363,
+   "exp_bps": 20.847,
+   "win_rate": 0.4738,
+   "tstat": 2.986,
+   "error": null
+  },
+  {
+   "name": "swing_flow_h",
+   "family": "swing_flow",
+   "hold": 10800.0,
+   "horizon": "swing",
+   "trades": 273,
+   "exp_bps": 13.359,
+   "win_rate": 0.4249,
+   "tstat": 0.681,
+   "error": null
+  },
+  {
+   "name": "v133sw_dl_uc_vp",
+   "family": "v133_ext_src",
+   "hold": 7200.0,
+   "horizon": "swing",
+   "trades": 660,
+   "exp_bps": 12.351,
+   "win_rate": 0.4606,
+   "tstat": 3.067,
+   "error": null
+  },
+  {
+   "name": "v133swmtf_uc_kl",
+   "family": "v133_swing_mtf",
+   "hold": 7200.0,
+   "horizon": "swing",
+   "trades": 597,
+   "exp_bps": 12.029,
+   "win_rate": 0.4673,
+   "tstat": 3.374,
+   "error": null
+  },
+  {
+   "name": "v133sw_bb_kl",
+   "family": "v133_ext_src",
+   "hold": 7200.0,
+   "horizon": "swing",
+   "trades": 402,
+   "exp_bps": 11.716,
+   "win_rate": 0.4552,
+   "tstat": 2.363,
+   "error": null
+  },
+  {
+   "name": "v133swmtf_bb_kl_vp",
+   "family": "v133_swing_mtf",
+   "hold": 7200.0,
+   "horizon": "swing",
+   "trades": 609,
+   "exp_bps": 11.714,
+   "win_rate": 0.4647,
+   "tstat": 3.329,
+   "error": null
+  },
+  {
+   "name": "v133sw_kl_uc",
+   "family": "v133_ext_src",
+   "hold": 7200.0,
+   "horizon": "swing",
+   "trades": 720,
+   "exp_bps": 10.392,
+   "win_rate": 0.4528,
+   "tstat": 2.8,
+   "error": null
+  },
+  {
+   "name": "v133sw_bb_vp_kl",
+   "family": "v133_ext_src",
+   "hold": 7200.0,
+   "horizon": "swing",
+   "trades": 746,
+   "exp_bps": 9.999,
+   "win_rate": 0.4544,
+   "tstat": 2.713,
+   "error": null
+  },
+  {
+   "name": "swing_flow_f",
+   "family": "swing_flow",
+   "hold": 21600.0,
+   "horizon": "swing",
+   "trades": 31,
+   "exp_bps": 7.094,
+   "win_rate": 0.5484,
+   "tstat": 0.471,
+   "error": null
+  },
+  {
+   "name": "swing_mtf_f",
+   "family": "swing_mtf",
+   "hold": 21600.0,
+   "horizon": "swing",
+   "trades": 517,
+   "exp_bps": 0.904,
+   "win_rate": 0.3926,
+   "tstat": 0.181,
+   "error": null
+  },
+  {
+   "name": "swing_flow_d",
+   "family": "swing_flow",
+   "hold": 10800.0,
+   "horizon": "swing",
+   "trades": 0,
+   "exp_bps": 0.0,
+   "win_rate": 0.0,
+   "tstat": 0.0,
+   "error": null
+  },
+  {
+   "name": "v133swmtf_prz_ltz",
+   "family": "v133_swing_mtf",
+   "hold": 21600.0,
+   "horizon": "swing",
+   "trades": 0,
+   "exp_bps": 0.0,
+   "win_rate": 0.0,
+   "tstat": 0.0,
+   "error": null
+  },
+  {
+   "name": "v133sw_cvd_kl",
+   "family": "v133_ext_src",
+   "hold": 3600.0,
+   "horizon": "swing",
+   "trades": 288,
+   "exp_bps": -0.072,
+   "win_rate": 0.4306,
+   "tstat": -0.018,
+   "error": null
+  },
+  {
+   "name": "swing_atr_f",
+   "family": "swing_atr",
+   "hold": 14400.0,
+   "horizon": "swing",
+   "trades": 819,
+   "exp_bps": -3.004,
+   "win_rate": 0.3773,
+   "tstat": -0.968,
+   "error": null
+  },
+  {
+   "name": "swing_break_h",
+   "family": "swing_break",
+   "hold": 43200.0,
+   "horizon": "swing",
+   "trades": 69,
+   "exp_bps": -3.2,
+   "win_rate": 0.3623,
+   "tstat": -0.139,
+   "error": null
+  },
+  {
+   "name": "v133swmtf_cvd_vp",
+   "family": "v133_swing_mtf",
+   "hold": 3600.0,
+   "horizon": "swing",
+   "trades": 1282,
+   "exp_bps": -3.798,
+   "win_rate": 0.3963,
+   "tstat": -2.45,
+   "error": null
+  },
+  {
+   "name": "swing_atr_g",
+   "family": "swing_atr",
+   "hold": 21600.0,
+   "horizon": "swing",
+   "trades": 529,
+   "exp_bps": -4.201,
+   "win_rate": 0.3856,
+   "tstat": -0.939,
+   "error": null
+  },
+  {
+   "name": "swing_flow_i",
+   "family": "swing_flow",
+   "hold": 43200.0,
+   "horizon": "swing",
+   "trades": 253,
+   "exp_bps": -5.476,
+   "win_rate": 0.3518,
+   "tstat": -0.661,
+   "error": null
+  },
+  {
+   "name": "swing_atr_d",
+   "family": "swing_atr",
+   "hold": 7200.0,
+   "horizon": "swing",
+   "trades": 1194,
+   "exp_bps": -7.296,
+   "win_rate": 0.3585,
+   "tstat": -3.602,
+   "error": null
+  },
+  {
+   "name": "swing_mtf_a",
+   "family": "swing_mtf",
+   "hold": 7200.0,
+   "horizon": "swing",
+   "trades": 1228,
+   "exp_bps": -7.565,
+   "win_rate": 0.3469,
+   "tstat": -3.662,
+   "error": null
+  },
+  {
+   "name": "swing_mtf_c",
+   "family": "swing_mtf",
+   "hold": 14400.0,
+   "horizon": "swing",
+   "trades": 850,
+   "exp_bps": -7.794,
+   "win_rate": 0.3482,
+   "tstat": -2.471,
+   "error": null
+  },
+  {
+   "name": "swing_mtf_j",
+   "family": "swing_mtf",
+   "hold": 7200.0,
+   "horizon": "swing",
+   "trades": 103,
+   "exp_bps": -8.038,
+   "win_rate": 0.301,
+   "tstat": -1.85,
+   "error": null
+  },
+  {
+   "name": "swing_atr_e",
+   "family": "swing_atr",
+   "hold": 3600.0,
+   "horizon": "swing",
+   "trades": 169,
+   "exp_bps": -8.359,
+   "win_rate": 0.3669,
+   "tstat": -2.62,
+   "error": null
+  },
+  {
+   "name": "swing_break_c",
+   "family": "swing_break",
+   "hold": 14400.0,
+   "horizon": "swing",
+   "trades": 54,
+   "exp_bps": -8.788,
+   "win_rate": 0.3519,
+   "tstat": -0.877,
+   "error": null
+  },
+  {
+   "name": "swing_flow_g",
+   "family": "swing_flow",
+   "hold": 3600.0,
+   "horizon": "swing",
+   "trades": 150,
+   "exp_bps": -9.975,
+   "win_rate": 0.3,
+   "tstat": -2.094,
+   "error": null
+  },
+  {
+   "name": "swing_mtf_b",
+   "family": "swing_mtf",
+   "hold": 3600.0,
+   "horizon": "swing",
+   "trades": 145,
+   "exp_bps": -10.261,
+   "win_rate": 0.2828,
+   "tstat": -3.552,
+   "error": null
+  },
+  {
+   "name": "swing_flow_a",
+   "family": "swing_flow",
+   "hold": 7200.0,
+   "horizon": "swing",
+   "trades": 123,
+   "exp_bps": -10.508,
+   "win_rate": 0.374,
+   "tstat": -1.644,
+   "error": null
+  },
+  {
+   "name": "swing_mtf_g",
+   "family": "swing_mtf",
+   "hold": 3600.0,
+   "horizon": "swing",
+   "trades": 1999,
+   "exp_bps": -13.21,
+   "win_rate": 0.2906,
+   "tstat": -10.522,
+   "error": null
+  },
+  {
+   "name": "swing_break_e",
+   "family": "swing_break",
+   "hold": 3600.0,
+   "horizon": "swing",
+   "trades": 124,
+   "exp_bps": -14.239,
+   "win_rate": 0.2823,
+   "tstat": -2.4,
+   "error": null
+  },
+  {
+   "name": "swing_break_d",
+   "family": "swing_break",
+   "hold": 10800.0,
+   "horizon": "swing",
+   "trades": 10,
+   "exp_bps": -15.152,
+   "win_rate": 0.3,
+   "tstat": -0.131,
+   "error": null
+  },
+  {
+   "name": "swing_break_a",
+   "family": "swing_break",
+   "hold": 7200.0,
+   "horizon": "swing",
+   "trades": 76,
+   "exp_bps": -17.49,
+   "win_rate": 0.25,
+   "tstat": -2.324,
+   "error": null
+  },
+  {
+   "name": "swing_flow_c",
+   "family": "swing_flow",
+   "hold": 14400.0,
+   "horizon": "swing",
+   "trades": 37,
+   "exp_bps": -17.867,
+   "win_rate": 0.4324,
+   "tstat": -0.987,
+   "error": null
+  },
+  {
+   "name": "swing_break_b",
+   "family": "swing_break",
+   "hold": 3600.0,
+   "horizon": "swing",
+   "trades": 3,
+   "exp_bps": -59.144,
+   "win_rate": 0.0,
+   "tstat": -3.159,
+   "error": null
+  }
+ ],
+ "families": {
+  "swing_flow": {
+   "n": 10,
+   "trades": 935,
+   "sum": 3859.7049999999995,
+   "traded": 9,
+   "positive": 5
+  },
+  "swing_mtf": {
+   "n": 10,
+   "trades": 5634,
+   "sum": 6321.274000000005,
+   "traded": 10,
+   "positive": 5
+  },
+  "v133_ext_src": {
+   "n": 8,
+   "trades": 3290,
+   "sum": 48550.736000000004,
+   "traded": 8,
+   "positive": 7
+  },
+  "swing_break": {
+   "n": 8,
+   "trades": 365,
+   "sum": -2884.6459999999997,
+   "traded": 8,
+   "positive": 2
+  },
+  "v133_swing_mtf": {
+   "n": 6,
+   "trades": 2994,
+   "sum": 21275.536,
+   "traded": 5,
+   "positive": 4
+  },
+  "swing_atr": {
+   "n": 4,
+   "trades": 2711,
+   "sum": -14806.7,
+   "traded": 4,
+   "positive": 0
+  }
+ }
+}

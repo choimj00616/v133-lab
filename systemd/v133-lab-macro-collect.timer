@@ -1,0 +1,9 @@
+[Unit]
+Description=v133 lab: daily macro collectors 07:50 KST (after the US close; futures contracts vanish from Yahoo once expired)
+
+[Timer]
+OnCalendar=*-*-* 22:50:00 UTC
+Persistent=true
+
+[Install]
+WantedBy=timers.target

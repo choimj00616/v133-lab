@@ -1,0 +1,14 @@
+# DISABLED BY DEFAULT (do not `enable` yet): this upgrade edits hash-frozen files, so verify_hashes.sh reports mismatches until the preregistration
+# amendment is done and the new hashes are recorded with `ops/verify_hashes.sh --record-accepted --apply` (ops/README.md). Then enable.
+[Unit]
+Description=V133 EVO hash verification daily at 05:25 KST
+
+[Timer]
+OnCalendar=*-*-* 05:25:00 Asia/Seoul
+Persistent=true
+RandomizedDelaySec=120s
+FixedRandomDelay=true
+Unit=v133-evo-verify-hashes.service
+
+[Install]
+WantedBy=timers.target

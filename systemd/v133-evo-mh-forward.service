@@ -1,0 +1,61 @@
+# SHIPPED DISABLED (WP-K).  No install step enables it.  Enable only after the owner has frozen a spec on the server:
+#   systemctl daemon-reload && systemctl enable --now v133-evo-mh-forward.timer
+# Without a frozen spec both commands print "no frozen spec" and exit 0.  A fail-closed condition (edited spec copy,
+# panel/cost marker change, stale refresh) exits non-zero -> OnFailure alert, nothing recorded.
+[Unit]
+Description=V133 EVO mh - forward-only confirmation lane (frozen spec, post-freeze daily net returns, paper only)
+Documentation=file:///opt/v133_evo/docs/FORWARD_LANE.md
+# failure -> alert through the board/Telegram relay (ops/healthcheck.py --unit-failed)
+OnFailure=v133-evo-alert@%n.service
+# Ordering only (no Wants=/Requires=): reads the public-data refresh the 4 h paper run records in
+# state/mh_paper_status_4h.json and must not overlap the kline_60 writers.
+After=v133-evo-mh-paper@4h.service v133-evo-mh-kline-refresh.service
+
+[Service]
+Type=oneshot
+# --- hardening (WP-H1 / audit I6), same lines as v133-evo-mh-paper@.service -----------------------
+User=v133evo
+Group=v133
+UMask=0002
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+ProtectClock=true
+ProtectHostname=true
+RestrictSUIDSGID=true
+RestrictRealtime=true
+RestrictNamespaces=true
+LockPersonality=true
+SystemCallArchitectures=native
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+# code stays read-only.  db/ (mh_forward.sqlite), state/ (frozen copy, status, reports), data/ (only with
+# --refresh), logs/, cache/.  reports/ is deliberately NOT writable: the lane never writes the repo's reports.
+ReadWritePaths=/opt/v133_evo/db /opt/v133_evo/state /opt/v133_evo/data /opt/v133_evo/logs /opt/v133_evo/cache
+Environment=PYTHONPYCACHEPREFIX=/opt/v133_evo/cache/pyc
+Environment=NUMBA_CACHE_DIR=/opt/v133_evo/cache/numba
+Environment=MPLCONFIGDIR=/opt/v133_evo/cache/mpl
+Environment=HOME=/opt/v133_evo/cache/home
+OOMScoreAdjust=400
+WorkingDirectory=/opt/v133_evo/src
+Environment=PYTHONUNBUFFERED=1
+Environment=TZ=Asia/Seoul
+# the draft spec is a 4 h / V1 spec; a different lane or terms version fails closed in the code
+Environment=MH_TF=4h
+Environment=MH_TERMS=V1
+# extra flags for `run` (e.g. --refresh when the 4 h paper run has nothing flagged and does not refresh)
+Environment=MH_FORWARD_ARGS=
+ExecStart=/opt/v133_evo/venv/bin/python -W ignore -m mh.forward_lane run --apply $MH_FORWARD_ARGS
+ExecStartPost=/opt/v133_evo/venv/bin/python -W ignore -m mh.forward_lane judge --apply
+Nice=5
+MemoryMax=8G
+TimeoutStartSec=1800
+StandardOutput=append:/opt/v133_evo/logs/mh_forward.out
+StandardError=append:/opt/v133_evo/logs/mh_forward.err
+Slice=v133-batch.slice

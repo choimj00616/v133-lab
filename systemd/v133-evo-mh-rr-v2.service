@@ -1,0 +1,64 @@
+[Unit]
+Description=V133 EVO mh - TERMS_V2 5-TF round-robin research runner (own DB, paper only, public data)
+Documentation=file:///opt/v133_evo/reports/terms_v2_activation_20261120.md
+After=network-online.target v133-evo-arena.service v133-evo-mh-rr.service
+Wants=network-online.target
+# failure -> alert through the board/Telegram relay (ops/healthcheck.py --unit-failed)
+OnFailure=v133-evo-alert@%n.service
+
+[Service]
+Type=oneshot
+# --- hardening (WP-H1 / audit I6) -------------------------------------------------------------
+User=v133evo
+Group=v133
+UMask=0002
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+ProtectClock=true
+ProtectHostname=true
+RestrictSUIDSGID=true
+RestrictRealtime=true
+RestrictNamespaces=true
+LockPersonality=true
+SystemCallArchitectures=native
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+# code (src/ analysis/ deploy/ ops/ venv/) stays read-only for the service user; only these may be written:
+ReadWritePaths=/opt/v133_evo/db /opt/v133_evo/state /opt/v133_evo/data /opt/v133_evo/logs /opt/v133_evo/reports /opt/v133_evo/cache
+# src/ is not writable -> keep bytecode / JIT caches out of it
+Environment=PYTHONPYCACHEPREFIX=/opt/v133_evo/cache/pyc
+Environment=NUMBA_CACHE_DIR=/opt/v133_evo/cache/numba
+Environment=MPLCONFIGDIR=/opt/v133_evo/cache/mpl
+Environment=HOME=/opt/v133_evo/cache/home
+# OOM killer order: negative = protected (collector/arena), positive = first victim (batch jobs)
+OOMScoreAdjust=700
+WorkingDirectory=/opt/v133_evo/src
+Environment=PYTHONUNBUFFERED=1
+Environment=TZ=Asia/Seoul
+Environment=MH_TERMS=V2
+Environment=MH_DB=/opt/v133_evo/db/mh_v2.sqlite
+Environment=MH_STATE_DIR=/opt/v133_evo/state/mh_v2
+# 교대 실행: V1 슬롯(:10)이 끝난 뒤에만 시작한다. 같은 슬롯 동시 실행은 12.6코어로 8 vCPU 과부하다.
+# systemctl is-active 는 activating 에도 rc=3 을 주므로 ActiveState 로 판정한다(최대 300초 대기).
+# 한쪽(V2)만 기다리므로 V1↔V2 사이에 교착은 없다. 겹치면 analysis/v2_cycle_log.py 가 overlap_s 로 남긴다.
+ExecStartPre=/bin/sh -c 'for i in $(seq 1 150); do s=$(systemctl show -p ActiveState --value v133-evo-mh-rr.service); case "$s" in inactive|failed|"") exit 0;; esac; sleep 2; done; echo "V1 mh-rr still $s after 300s" >&2; exit 1'
+ExecStart=/opt/v133_evo/venv/bin/python -W ignore -m mh.roundrobin --slot 1680
+Nice=10
+CPUWeight=100
+MemoryHigh=19G
+MemoryMax=21G
+MemorySwapMax=1G
+# exit 75 = slot skipped (lock held) and exit 2 = lane failure are deliberately NOT in SuccessExitStatus: the unit shows failed,
+# OnFailure -> healthcheck --unit-failed tells them apart (75 = rate-limited notice, 2 = alert). A lane that fails closed on
+# CELL_BUDGET: add `Environment=MH_CELL_BUDGET=<cells>` in a drop-in (value named in the error / state lane_failures hint).
+TimeoutStartSec=2400
+StandardOutput=append:/opt/v133_evo/logs/mh_rr_v2.out
+StandardError=append:/opt/v133_evo/logs/mh_rr_v2.err
+Slice=v133-batch.slice

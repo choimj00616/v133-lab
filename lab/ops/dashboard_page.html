@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>V133 연구실 현황</title>
+<style>
+:root{--bg:#0b0f14;--panel:#121923;--panel2:#18212d;--line:#243142;--text:#dce6f1;--mute:#8a9bb0;--ok:#3ccf8e;--warn:#f2b54b;--bad:#ef5b5b;--acc:#5aa9ff;--acc2:#b38cff;--pos:#3ccf8e;--neg:#ef6b6b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif}
+header{position:sticky;top:0;z-index:5;background:rgba(11,15,20,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);padding:10px 16px;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
+header h1{font-size:17px;margin:0;font-weight:700;letter-spacing:-.2px}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);font-size:12px;color:var(--mute)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--mute);display:inline-block}
+.dot.ok{background:var(--ok);box-shadow:0 0 6px var(--ok)}.dot.warn{background:var(--warn)}.dot.bad{background:var(--bad);box-shadow:0 0 6px var(--bad)}
+nav{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+nav a{color:var(--mute);text-decoration:none;font-size:12px;padding:3px 8px;border-radius:6px;border:1px solid transparent}
+nav a:hover{border-color:var(--line);color:var(--text)}
+main{max-width:1400px;margin:0 auto;padding:14px 16px 60px}
+section{margin:18px 0 26px}
+section>h2{font-size:15px;margin:0 0 10px;display:flex;align-items:baseline;gap:10px}
+section>h2 small{color:var(--mute);font-weight:400;font-size:12px}
+.grid{display:grid;gap:12px}
+.g4{grid-template-columns:repeat(auto-fill,minmax(min(250px,100%),1fr))}
+.g3{grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr))}
+.g2{grid-template-columns:repeat(auto-fill,minmax(min(440px,100%),1fr))}
+@media(max-width:520px){.g2,.g3{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;min-width:0}
+.card h3{margin:0 0 6px;font-size:13.5px;display:flex;align-items:center;gap:8px;justify-content:space-between}
+.kpi{font-size:24px;font-weight:700;letter-spacing:-.5px}
+.mute{color:var(--mute)}.small{font-size:12px}.tiny{font-size:11px}
+.pos{color:var(--pos)}.neg{color:var(--neg)}.warnc{color:var(--warn)}
+.row{display:flex;gap:14px;flex-wrap:wrap;align-items:baseline}
+.stat{display:flex;flex-direction:column}.stat b{font-size:16px}.stat span{font-size:11px;color:var(--mute)}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th,td{padding:5px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--mute);font-weight:500;font-size:11.5px;white-space:nowrap}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.tw{overflow-x:auto}
+code,.key{font:11.5px/1.35 ui-monospace,SFMono-Regular,Menlo,monospace;color:#b9cbe0;word-break:break-all}
+td.k{max-width:0;width:34%}
+table.fit{table-layout:auto}
+td.k .key{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:help}
+td.k .key.open{white-space:normal}
+html,body{overflow-x:hidden}
+@media(max-width:520px){header nav{display:none}.kpi{font-size:20px}th,td{padding:4px 3px}.hide-s{display:none}}
+.badge{display:inline-block;padding:1px 7px;border-radius:5px;font-size:11px;border:1px solid var(--line);background:var(--panel2);white-space:nowrap}
+.badge.ok{color:var(--ok);border-color:#1f6b4b}.badge.bad{color:var(--bad);border-color:#7a2b2b}.badge.warn{color:var(--warn);border-color:#7a5a1f}.badge.acc{color:var(--acc);border-color:#2a4f7a}
+.bar{height:8px;background:var(--panel2);border-radius:6px;position:relative;overflow:hidden;margin:6px 0 2px}
+.bar i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,var(--acc),var(--acc2));border-radius:6px}
+.bar s{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--warn)}
+svg.ch{width:100%;height:auto;display:block}
+.feed{max-height:430px;overflow:auto}
+.feed .it{padding:7px 0;border-bottom:1px solid var(--line)}
+.feed .it:last-child{border:0}
+.chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.chip{font-size:11px;padding:1px 6px;border-radius:4px;background:#13261d;color:#8fe0b7}
+.chip.s{background:#2a1618;color:#f3a1a1}
+.note{font-size:12px;color:var(--mute);margin-top:6px}
+.err{color:var(--bad);font-size:12px}
+details summary{cursor:pointer;color:var(--mute);font-size:12px}
+.countdown{font-variant-numeric:tabular-nums}
+</style>
+</head>
+<body>
+<header>
+  <h1>V133 연구실 · 실시간 현황</h1>
+  <span class="pill"><span id="hb" class="dot"></span><span id="built">불러오는 중…</span></span>
+  <span class="pill" id="loadp">부하 –</span>
+  <span class="pill" id="memp">메모리 –</span>
+  <nav>
+    <a href="#now">지금</a><a href="#search">탐색</a><a href="#trackc">후보·판정</a><a href="#forward">전진 기록</a>
+    <a href="#tracka">고정 가설</a><a href="#ledger">원장</a><a href="#paper">옛 시스템 페이퍼</a><a href="#server">서버</a>
+    <a href="/chart" style="color:var(--acc);border-color:#2a4f7a">차트 ▸</a>
+  </nav>
+</header>
+<main>
+<div id="errors"></div>
+
+<section id="now"><h2>지금 일어나는 일 <small>게시판·감시·작업 기록, 최신순</small></h2>
+  <div class="grid g3">
+    <div class="card"><h3>다음 일정</h3><div id="schedule"></div></div>
+    <div class="card"><h3>감시 상태 <span id="wdtime" class="tiny mute"></span></h3><div id="watchdog"></div>
+      <h3 style="margin-top:12px">최근 작업 기록</h3><div id="resume" class="feed small" style="max-height:220px"></div></div>
+    <div class="card"><h3>게시판</h3><div id="posts" class="feed small"></div></div>
+  </div>
+</section>
+
+<section id="search"><h2>탐색 엔진 <small>유전 탐색이 수식을 만들고 섞으며 시험 중 · 모든 시행은 원장에 기록 · 결과는 예비</small></h2>
+  <div id="markets" class="grid g2"></div>
+  <div class="note">기준 t: 지금까지 시험한 모든 후보를 함께 보정한 통과선(시험 구간). "후보 공급용"은 탐색 단계 통과가 없고, 정해진 날 후보를 뽑아 안 본 자료로 판정합니다.</div>
+</section>
+
+<section id="trackc"><h2>후보와 판정 (Track C) <small>탐색에서 규칙대로 뽑은 소수 후보 → 탐색이 보지 않은 구간에서 판정 · <a href="/chart" style="color:var(--acc)">차트에서 신호 보기 ▸</a></small></h2>
+  <div id="lists" class="grid g2"></div>
+</section>
+
+<section id="forward"><h2>코인 전진 기록 <small>매주 금요일 결정 비중을 수익이 생기기 전에 해시 사슬로 기록</small></h2>
+  <div class="grid g3">
+    <div class="card"><h3>기록 상태</h3><div id="fwdstat"></div></div>
+    <div class="card" style="grid-column:span 2;min-width:0"><h3>최근 결정 (후보별 보유 종목)</h3><div id="fwdpos" class="tw"></div></div>
+  </div>
+  <div class="card" style="margin-top:12px"><h3>주간 관찰 (판정 아님)</h3><div id="watches"></div></div>
+</section>
+
+<section id="tracka"><h2>고정 가설 결과 (Track A) <small>미리 적어 둔 경제 가설 목록 · 미국 · 예비</small></h2>
+  <div id="tracka_lists" class="grid g2"></div>
+</section>
+
+<section id="ledger"><h2>원장 <small>시험한 모든 후보와 검증·봉인 구간 읽기의 기록</small></h2>
+  <div class="grid g3">
+    <div class="card"><h3>시행 수</h3><div id="trials"></div></div>
+    <div class="card"><h3>읽기 예산</h3><div id="budgets"></div></div>
+    <div class="card"><h3>읽기 기록</h3><div id="reads" class="tw"></div></div>
+  </div>
+</section>
+
+<section id="paper"><h2>옛 시스템 전진 페이퍼 <small>/opt/v133_evo mh_v2 승격 전략 · 읽기 전용 · 레인별 동일 비중 합산</small></h2>
+  <div id="lanes" class="grid g3"></div>
+</section>
+
+<section id="server"><h2>서버 <small>systemd 유닛 상태</small></h2>
+  <div class="grid g3">
+    <div class="card"><h3>연구실</h3><div id="labunits"></div></div>
+    <div class="card"><h3>옛 시스템 (읽기만)</h3><div id="evounits"></div></div>
+    <div class="card"><h3>자원</h3><div id="machine"></div></div>
+  </div>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const f2=(v,d=2)=>v==null||!isFinite(v)?"–":Number(v).toFixed(d);
+const pct=(v,d=1)=>v==null||!isFinite(v)?"–":(v>=0?"+":"")+(v*100).toFixed(d)+"%";
+const cls=v=>v==null?"":(v>0?"pos":(v<0?"neg":""));
+const big=v=>v==null?"–":(v>=1e8?(v/1e8).toFixed(2)+"억":(v>=1e5?Math.round(v/1e4).toLocaleString()+"만":(v>=1e4?(v/1e4).toFixed(1)+"만":Math.round(v).toLocaleString())));
+const gb=v=>(v/1073741824).toFixed(1)+"GB";
+function rel(ts){if(!ts)return"–";const t=new Date(ts.replace(" ","T")+(/[Z+]/.test(ts.slice(10))?"":"+09:00"));const s=(Date.now()-t)/1000;
+  if(s<0){const a=-s;return a<3600?Math.round(a/60)+"분 뒤":a<86400?(a/3600).toFixed(1)+"시간 뒤":(a/86400).toFixed(1)+"일 뒤"}
+  return s<90?Math.round(s)+"초 전":s<3600?Math.round(s/60)+"분 전":s<86400?(s/3600).toFixed(1)+"시간 전":(s/86400).toFixed(1)+"일 전"}
+function line(series,{w=420,h=90,color="#5aa9ff",ref=null,zero=false,fmt=v=>f2(v)}={}){
+  const pts=series.filter(p=>p[1]!=null&&isFinite(p[1]));if(pts.length<2)return'<div class="tiny mute">자료가 쌓이는 중</div>';
+  let ys=pts.map(p=>p[1]);if(ref!=null)ys=ys.concat([ref]);if(zero)ys=ys.concat([0]);
+  let lo=Math.min(...ys),hi=Math.max(...ys);if(hi-lo<1e-9){hi+=1;lo-=1}const pad=(hi-lo)*.08;lo-=pad;hi+=pad;
+  const X=i=>6+i*(w-12)/(pts.length-1),Y=v=>h-14-(v-lo)/(hi-lo)*(h-24);
+  const d=pts.map((p,i)=>(i?"L":"M")+X(i).toFixed(1)+","+Y(p[1]).toFixed(1)).join("");
+  let g=`<svg class="ch" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">`;
+  if(zero&&lo<0&&hi>0)g+=`<line x1="0" x2="${w}" y1="${Y(0)}" y2="${Y(0)}" stroke="#3a4a5e" stroke-dasharray="3 3"/>`;
+  if(ref!=null)g+=`<line x1="0" x2="${w}" y1="${Y(ref)}" y2="${Y(ref)}" stroke="#f2b54b" stroke-dasharray="5 4"/><text x="${w-4}" y="${Y(ref)-3}" fill="#f2b54b" font-size="10" text-anchor="end">기준 ${f2(ref)}</text>`;
+  g+=`<path d="${d}" fill="none" stroke="${color}" stroke-width="1.8"/>`;
+  const last=pts[pts.length-1];g+=`<circle cx="${X(pts.length-1)}" cy="${Y(last[1])}" r="3" fill="${color}"/>`;
+  g+=`<text x="6" y="${h-2}" fill="#8a9bb0" font-size="10">${esc(String(pts[0][0]).slice(5,16))}</text><text x="${w-6}" y="${h-2}" fill="#8a9bb0" font-size="10" text-anchor="end">${esc(String(last[0]).slice(5,16))} · ${fmt(last[1])}</text></svg>`;
+  return g}
+function bars(rows,{w=420,h=110,fmt=v=>pct(v,1)}={}){ // rows [label,value]
+  if(!rows.length)return'<div class="tiny mute">–</div>';const m=Math.max(...rows.map(r=>Math.abs(r[1]||0)),1e-9);
+  const bw=(w-10)/rows.length;let g=`<svg class="ch" viewBox="0 0 ${w} ${h}">`;const mid=12+(h-30)/2;
+  g+=`<line x1="0" x2="${w}" y1="${mid}" y2="${mid}" stroke="#3a4a5e"/>`;
+  rows.forEach((r,i)=>{const v=r[1]||0,hh=Math.abs(v)/m*(mid-14),x=5+i*bw+2,y=v>=0?mid-hh:mid;
+    g+=`<rect x="${x}" y="${y}" width="${bw-4}" height="${hh}" rx="2" fill="${v>=0?"#3ccf8e":"#ef6b6b"}"/><text x="${x+(bw-4)/2}" y="${h-4}" fill="#8a9bb0" font-size="9.5" text-anchor="middle">${esc(r[0])}</text><text x="${x+(bw-4)/2}" y="${v>=0?y-2:y+hh+10}" fill="#dce6f1" font-size="9.5" text-anchor="middle">${fmt(v)}</text>`});
+  return g+"</svg>"}
+const unitDot=a=>a==="active"?"ok":(a==="activating"?"warn":(a==="inactive"?"":"bad"));
+
+function render(s){
+  $("built").textContent="갱신 "+(s.built||"").slice(11,19)+" KST";
+  $("hb").className="dot ok";
+  const errs=Object.entries(s.errors||{});$("errors").innerHTML=errs.length?errs.map(([k,v])=>`<div class="err">자료 오류 (${esc(k)}): ${esc(v)}</div>`).join(""):"";
+  const m=s.machine;if(m){$("loadp").textContent=`부하 ${f2(m.load[0],1)} / CPU ${m.ncpu}`;$("memp").textContent=`메모리 ${gb(m.mem_total-m.mem_avail)} / ${gb(m.mem_total)}`;
+    $("machine").innerHTML=`<div class="row"><div class="stat"><b>${f2(m.load[0],2)}</b><span>부하(1분) · ${m.ncpu} CPU</span></div><div class="stat"><b>${gb(m.mem_total-m.mem_avail)}</b><span>메모리 사용 / ${gb(m.mem_total)}</span></div><div class="stat"><b>${gb(m.disk_used)}</b><span>디스크 / ${gb(m.disk_total)}</span></div><div class="stat"><b>${f2(m.uptime_days,1)}일</b><span>가동</span></div></div>`}
+  renderFeed(s);renderSearch(s);renderTrackC(s);renderForward(s);renderTrackA(s);renderLedger(s);renderPaper(s);renderUnits(s);
+}
+function renderFeed(s){
+  const fd=s.feed||{};const wd=fd.watchdog||{};const pr=wd.problems||[];
+  $("wdtime").textContent=wd.checked?("확인 "+rel(wd.checked)):"";
+  $("watchdog").innerHTML=pr.length?pr.map(p=>`<div class="small"><span class="badge ${p.level==="alert"?"bad":"warn"}">${p.level==="alert"?"경고":"주의"}</span> ${esc(p.text)}</div>`).join(""):'<div class="small"><span class="badge ok">이상 없음</span></div>';
+  $("resume").innerHTML=(fd.resume||[]).slice().reverse().map(l=>`<div class="it">${esc(l.replace(/^- /,""))}</div>`).join("");
+  $("posts").innerHTML=(fd.posts||[]).map(p=>`<div class="it"><span class="badge ${p.kind==="alert"?"bad":(p.author==="user"?"acc":"")}">${esc(p.author)}·${esc(p.kind)}</span> <span class="tiny mute">${rel(p.ts)}</span><div>${esc(p.text)}</div></div>`).join("");
+  const units=((s.services||{}).units||[]).filter(u=>u.unit.endsWith(".timer")&&u.lab&&u.next);
+  const items=units.map(u=>({label:u.label,next:u.next})).filter(x=>x.next&&x.next!=="n/a");
+  items.push({label:"코인 전진 기록 공식 시작 (봉인 구간)",next:"2026-12-16 09:00:00 KST"});items.push({label:"코인 전진 최종 판정",next:"2027-12-16 09:00:00 KST"});
+  const parse=t=>{const m=String(t).match(/(\d{4}-\d\d-\d\d \d\d:\d\d:\d\d)/);return m?new Date(m[1].replace(" ","T")+"+09:00"):null};
+  items.forEach(x=>x.d=parse(x.next));items.sort((a,b)=>(a.d||0)-(b.d||0));
+  $("schedule").innerHTML="<table>"+items.filter(x=>x.d).map(x=>`<tr><td>${esc(x.label)}</td><td class="n small">${x.d.toLocaleString("ko-KR",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"})}</td><td class="n tiny mute">${rel(x.d.toISOString())}</td></tr>`).join("")+"</table>";
+}
+function renderSearch(s){
+  const ms=((s.search||{}).markets)||[];
+  $("markets").innerHTML=ms.map(m=>{
+    const alive=m.age_min!=null&&m.age_min<20;const stopped=m.market==="us_long";
+    const crit=m.critical_t;const best=m.best_t_test;
+    const barW=crit?Math.max(2,Math.min(100,(best||0)/crit*100)):Math.max(2,Math.min(100,(best||0)/6*100));
+    const evalS=m.series.map(p=>[p[0],p[2]]),bestS=m.series.map(p=>[p[0],p[3]]);
+    return `<div class="card"><h3><span>${esc(m.label)} <span class="tiny mute">${esc(m.family)}</span></span><span class="badge ${stopped?"":(alive?"ok":"bad")}">${stopped?"중지":(alive?"작동 중":"정체")}</span></h3>
+    <div class="row"><div class="stat"><b>${big(m.n_evaluated)}</b><span>시험한 후보</span></div><div class="stat"><b>${m.gen??"–"}</b><span>세대</span></div><div class="stat"><b>${big(m.rate)}</b><span>시간당</span></div><div class="stat"><b>${f2(best)}</b><span>시험 구간 최고 t</span></div><div class="stat"><b>${crit?f2(crit):"후보 공급용"}</b><span>${crit?"기준 t (통과선)":"탐색 단계 통과 없음"}</span></div><div class="stat"><b>${m.n_screen_pass??0}</b><span>통과</span></div></div>
+    <div class="bar"><i style="width:${barW}%"></i>${crit?'<s style="left:calc(100% - 2px)"></s>':""}</div>
+    <div class="tiny mute">${crit?`최고 t가 기준까지 ${f2(crit-(best||0))} 남음`:"최고 t 막대는 6 기준 상대값"} · 상태 ${rel(new Date(Date.now()-(m.age_min||0)*60000).toISOString())} 갱신</div>
+    <div class="grid" style="grid-template-columns:1fr 1fr;gap:8px;margin-top:6px"><div><div class="tiny mute">시험 구간 최고 t 추이</div>${line(bestS,{h:80,color:"#b38cff",ref:crit})}</div><div><div class="tiny mute">누적 시험 수</div>${line(evalS,{h:80,fmt:big})}</div></div>
+    <details><summary>시험 구간 상위 후보 ${m.top.length}개</summary><table><tr><th>식</th><th class="n">t</th><th class="n">비용2배 SR</th></tr>${m.top.map(t=>`<tr><td class="k"><span class="key" title="${esc(t.key)}" onclick="this.classList.toggle('open')">${esc(t.key)}</span></td><td class="n">${f2(t.t_test)}</td><td class="n">${f2(t.sr_x2_test)}</td></tr>`).join("")}</table></details></div>`}).join("");
+}
+function renderTrackC(s){
+  const ls=((s.track_c||{}).lists)||[];
+  $("lists").innerHTML=ls.map(l=>{
+    const st=l.stages||[];const mk=l.market==="us"?"미국":"코인";
+    const head=`<h3><span>${esc(l.list)} · ${mk} · 후보 ${l.entries.length}개</span><span>${l.superseded_by?`<span class="badge warn">폐기 → ${esc(l.superseded_by)}</span>`:(l.parity_ok?'<span class="badge ok">일치 검사 통과</span>':'<span class="badge">일치 검사 전</span>')}</span></h3>`;
+    if(l.superseded_by)return `<div class="card">${head}<div class="small mute">실행 중 원장 읽기 1회를 쓰고 멈춰(후보 하나가 자산 소진) 다시 실행할 수 없습니다. 같은 후보로 ${esc(l.superseded_by)}를 만들었고 후보 수는 다시 셌습니다.</div></div>`;
+    const stTxt=st.length?st.map(x=>`<span class="badge ${x.reference_only?"warn":"acc"}">${esc(x.stage)} ${esc((x.stat_days||[]).join("~"))} · 기준 t≥${f2(x.threshold)} (누적 K ${x.K_total})${x.reference_only?" · 오염 구간 참고용":""}</span>`).join(" "):'<span class="badge">아직 판정 단계 없음</span>';
+    const per=l.market==="us"?"플러스 연도":"플러스 분기";
+    const rows=l.entries.map(e=>{const r=st.length?(st[st.length-1].entries||{})[e.id]:null;
+      let v="–";const refo=st.length&&st[st.length-1].reference_only;if(r){v=r.wiped?'<span class="badge bad">소진</span>':(refo?(r.passed?'<span class="badge acc">참고: 기준 이상</span>':'<span class="badge">참고: 기준 미만</span>'):(r.passed?'<span class="badge ok">충족</span>':'<span class="badge">미달</span>'))}
+      return `<tr><td>${esc(e.id.split("-").pop())}</td><td class="k"><span class="key" title="${esc(e.key)}" onclick="this.classList.toggle('open')">${esc(e.key)}</span><span class="tiny mute">${esc(e.universe)}</span></td><td class="n hide-s">${f2(e.gate_t)}</td><td class="n ${cls(r&&r.t)}"><b>${r?f2(r.t):"–"}</b></td><td class="n ${cls(r&&r.ann_ret)}">${r?pct(r.ann_ret,0):"–"}</td><td class="n hide-s">${r&&r.nper?r.pos+"/"+r.nper:"–"}</td><td>${v}</td></tr>`}).join("");
+    const lastSt=st[st.length-1];let chart="";
+    if(lastSt){const series=l.entries.map(e=>((lastSt.entries||{})[e.id]||{}).periods||[]).filter(p=>p.length);
+      if(series.length){chart='<div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:6px;margin-top:6px">'+l.entries.map(e=>{const p=((lastSt.entries||{})[e.id]||{}).periods||[];return p.length?`<div><div class="tiny mute">${esc(e.id)} ${per}별 수익</div>${bars(p.map(x=>[x[0].replace(/^20/,""),x[1]]),{h:100,w:300})}</div>`:""}).join("")+"</div>"}}
+    const fwdNote=l.market==="crypto"&&!l.superseded_by?'<div class="note" style="margin:0 0 6px">이 표는 판정이 아닙니다(오염 구간 참고 확인). 4개 모두 2026-12-16~2027-12-15 전진 기록으로 판정합니다.</div>':(l.market==="us"?'<div class="note" style="margin:0 0 6px">예비 측정(2018~2020, 생존 종목 자료). 최종 판정은 상장폐지 자료가 완비된 뒤 2021~2026 봉인 구간에서 합니다.</div>':"");
+    return `<div class="card">${head}<div class="chips" style="margin-bottom:6px">${stTxt}</div>${fwdNote}<div class="tw"><table><tr><th>#</th><th>식 (누르면 펼침)</th><th class="n hide-s">탐색 t</th><th class="n">판정 t</th><th class="n">연수익</th><th class="n hide-s">${per}</th><th>결과</th></tr>${rows}</table></div>${chart}</div>`}).join("")
+    +'<div class="card"><h3>판정 구조</h3><div class="small">① 탐색(수십만 개) → ② 정해진 날 규칙대로 소수 후보 추출 → ③ 공짜 일치 검사(탐색 기록 재현) → ④ 목록 해시 고정 → ⑤ 탐색이 보지 않은 구간으로 판정. 미국: 2018~2020 예비, 2021~2026 봉인(상장폐지 자료 완비 후). 코인: 2025-07~2026-11 참고(오염), 2026-12-16~2027-12-15 전진 기록이 판정. 기준을 넘은 "참고"는 통과로 세지 않습니다.</div></div>';
+}
+function renderForward(s){
+  const f=s.forward||{};const rec=f.record||{};const dec=rec.decisions||{},reh=rec.rehearsal||{};const col=f.collector||{};
+  const start=new Date(f.sealed_start);const days=(start-Date.now())/86400000;
+  $("fwdstat").innerHTML=`<div class="row"><div class="stat"><b class="countdown">${days>0?"D-"+Math.ceil(days):"기록 중"}</b><span>공식 시작 2026-12-16</span></div><div class="stat"><b>${dec.n_lines||0}</b><span>공식 결정 기록</span></div><div class="stat"><b>${reh.n_lines||0}</b><span>예행 기록</span></div></div>
+   <div class="small" style="margin-top:8px">Bybit 수집: 등록 ${col.n_registry??"–"} · 거래 중 ${col.n_listed_now??"–"} · 상장폐지 확인 ${col.n_delisted_seen??"–"} · 실패 ${col.n_failed??"–"} · 마지막 ${col.finished_ms?rel(new Date(col.finished_ms).toISOString()):"–"}</div>
+   <div class="note">판정: ${esc(f.judgment)} 원장 봉인 읽기 1회. 결정 비중만 기록하고 수익은 계산하지 않습니다(관찰은 아래, 주 1회).</div>`;
+  const rows=(dec.last&&dec.last.length?dec.last:(reh.last||[]));const tag=dec.last&&dec.last.length?"공식":"예행";
+  $("fwdpos").innerHTML=rows.length?`<table><tr><th>후보</th><th>결정 시각 (UTC)</th><th class="n">매수/매도</th><th>매수 종목</th><th>매도 종목</th></tr>${rows.map(r=>`<tr><td>${esc(r.entry)} <span class="badge">${tag}</span></td><td class="small">${esc(r.decision_ts)}</td><td class="n">${r.n_long}/${r.n_short}</td><td><div class="chips">${r.longs.map(x=>`<span class="chip">${esc(x.replace(/USDT$/,""))}</span>`).join("")}</div></td><td><div class="chips">${r.shorts.map(x=>`<span class="chip s">${esc(x.replace(/USDT$/,""))}</span>`).join("")}</div></td></tr>`).join("")}</table>`:'<div class="mute small">아직 기록 없음</div>';
+  const ws=f.watches||[];
+  $("watches").innerHTML=ws.length?ws.slice().reverse().map(w=>`<div class="small"><b>${esc(w.file)}</b> ${esc((w.stat||[]).join("~"))}<table><tr><th>후보</th><th class="n">누적</th><th class="n">일수</th><th class="n">t</th></tr>${(w.rows||[]).map(r=>`<tr><td>${esc(r.id)}</td><td class="n ${cls(r.cum_ret)}">${pct(r.cum_ret)}</td><td class="n">${r.n_days}</td><td class="n">${f2(r.t)}</td></tr>`).join("")}</table></div>`).join(""):'<div class="mute small">첫 관찰은 12-16 이후 금요일(12-18 또는 12-25)에 나옵니다. 관찰은 판정이 아니며 목록·기준·기간을 바꿀 수 없습니다.</div>';
+}
+function renderTrackA(s){
+  const ls=((s.track_a||{}).lists)||[];
+  $("tracka_lists").innerHTML=ls.map(l=>`<div class="card"><h3><span>${esc(l.list)} · 가설 ${l.n}개</span><span class="badge ${l.n_pass?"ok":""}">통과 ${l.n_pass}</span></h3><div class="small mute">평가 ${esc((l.eval||[]).join("~"))} · 기준 t ≥ ${f2(l.threshold)} (누적 K ${l.K_total})</div><table><tr><th>가설</th><th class="n">t</th><th class="n">Sharpe</th></tr>${l.top.map(h=>`<tr><td>${esc(h.id)} ${esc(h.name)}</td><td class="n ${cls(h.t)}">${f2(h.t)}</td><td class="n">${f2(h.sharpe)}</td></tr>`).join("")}</table><div class="note">상위 5개만 표시 · 생존 종목 자료 예비 결과</div></div>`).join("");
+}
+function renderLedger(s){
+  const L=s.ledger||{};const tr=L.trials||[];
+  const TN={A:"고정 가설",B:"대량 탐색",C:"후보 판정"};const fam={};
+  tr.forEach(t=>{const f=t.track==="A"?"(목록 합계)":(t.track==="C"&&/^(US|CR)_C/.test(t.family)?"(후보 합계)":t.family);const k=(t.market==="us"?"미국":"코인")+" · "+(TN[t.track]||t.track)+" "+f;fam[k]=(fam[k]||0)+t.n});
+  const tot=L.totals||{};
+  $("trials").innerHTML=`<div class="row"><div class="stat"><b>${big(tot.us)}</b><span>미국 누적 시행</span></div><div class="stat"><b>${big(tot.crypto)}</b><span>코인 누적 시행</span></div></div><table style="margin-top:6px">${Object.entries(fam).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<tr><td class="small">${esc(k)}</td><td class="n small">${big(v)}</td></tr>`).join("")}</table>`;
+  const B=L.budgets||{};
+  $("budgets").innerHTML=Object.entries(B).map(([m,b])=>`<div class="small" style="margin-bottom:8px"><b>${m==="us"?"미국":"코인"}</b> · 선택 ${esc(b.windows.selection.join("~"))} · 검증 ${esc((b.windows.validation||["없음"]).join("~"))} · 봉인 ${esc(b.windows.sealed.join("~"))}<br>검증 읽기 남음: 이번 분기 <b>${b.validation_left_quarter}</b> · 평생 <b>${b.validation_left_life}</b> · 봉인 <b>${b.sealed_left}</b></div>`).join("");
+  $("reads").innerHTML=`<table><tr><th>#</th><th>시장</th><th>구간</th><th>목적</th><th>결과</th></tr>${(L.reads||[]).slice().reverse().map(r=>`<tr><td>${r.id}</td><td>${esc(r.market)}</td><td>${esc(r.win)}</td><td class="small">${esc(r.purpose)}</td><td>${r.closed_ts?(r.passed?'<span class="badge ok">통과</span>':'<span class="badge">미달/참고</span>'):'<span class="badge warn">닫히지 않음</span>'}</td></tr>`).join("")}</table>`;
+}
+function renderPaper(s){
+  const P=(s.old_paper||{}).lanes||{};
+  $("lanes").innerHTML=Object.entries(P).map(([lane,v])=>`<div class="card"><h3><span>${esc(lane)} 레인 · 승격 ${v.n_books}개</span><span class="badge ${v.mean_cum>0?"ok":"bad"}">평균 ${pct(v.mean_cum,2)}</span></h3>
+   <div class="row"><div class="stat"><b>${v.n_with_paper}</b><span>전진 기록 있음</span></div><div class="stat"><b>${pct(v.pos_share,0).replace("+","")}</b><span>플러스 비율</span></div><div class="stat"><b class="${cls((v.curve||[]).slice(-1)[0]?.[1])}">${pct(((v.curve||[]).slice(-1)[0]||[])[1],2)}</b><span>동일 비중 합산 누적</span></div></div>
+   ${line((v.curve||[]).map(p=>[new Date(p[0]).toISOString().replace("T"," ").slice(0,16),p[1]]),{h:90,zero:true,color:(((v.curve||[]).slice(-1)[0]||[])[1]||0)>=0?"#3ccf8e":"#ef6b6b",fmt:x=>pct(x,2)})}
+   <details><summary>상위·하위 5개</summary><table><tr><th>키</th><th class="n">누적</th><th class="n">봉</th><th class="n">홀드아웃 SR</th></tr>${v.best.concat(v.worst).map(b=>`<tr><td class="key">${esc(b.key8)}</td><td class="n ${cls(b.cum)}">${pct(b.cum,2)}</td><td class="n">${b.n}</td><td class="n">${f2(b.ho_sr)}</td></tr>`).join("")}</table></details></div>`).join("")
+   +'<div class="card"><h3>읽는 법</h3><div class="small">옛 시스템(mh_v2)이 승격한 전략들의 전진 모의 기록입니다. 승격 97개는 수익 흐름이 서로 비슷해 실제로는 약 10개 묶음이고, 홀드아웃 근거가 약했습니다(t 평균 1.2~1.4). 연구실은 이 기록을 읽기만 합니다.</div></div>';
+}
+function renderUnits(s){
+  const us=(s.services||{}).units||[];
+  const row=u=>`<tr><td><span class="dot ${unitDot(u.active)}"></span> ${esc(u.label)}</td><td class="small mute">${esc(u.active)}</td><td class="tiny mute">${u.next&&u.next!=="n/a"?esc(u.next.replace(/^\w+ /,"")):""}</td></tr>`;
+  $("labunits").innerHTML="<table>"+us.filter(u=>u.lab).map(row).join("")+"</table>";
+  $("evounits").innerHTML="<table>"+us.filter(u=>!u.lab).map(row).join("")+"</table>";
+}
+async function tick(){try{const r=await fetch("api/state",{cache:"no-store"});if(!r.ok)throw new Error(r.status);render(await r.json())}catch(e){$("hb").className="dot bad";$("built").textContent="연결 끊김 · 다시 시도 중"}}
+tick();setInterval(tick,10000);
+</script>
+</body>
+</html>

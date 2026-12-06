@@ -1,0 +1,13 @@
+[Unit]
+Description=v133 lab: daily FX (BIS/Yahoo) and commodity (Yahoo futures contracts archive, ETFs, ETCs) collectors — public data, no keys
+After=network-online.target
+
+[Service]
+Type=oneshot
+Slice=v133.slice
+WorkingDirectory=/opt/v133_lab/repo
+Environment=PYTHONPATH=/opt/v133_lab/repo LAB_DATA_DIR=/opt/v133_lab/lab_data
+ExecStart=/bin/bash -c 'for m in collect_cmdty collect_fx collect_fx_extra; do /opt/v133_lab/venv/bin/python -m lab.macro.$m >> /opt/v133_lab/logs/macro_collect.log 2>&1; done'
+Nice=10
+MemoryMax=1500M
+TimeoutStartSec=3600

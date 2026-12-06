@@ -1,0 +1,107 @@
+{
+ "list": "US_C1",
+ "market": "us",
+ "rule": "C1 (lab/CANDIDATES.md section 1, amended section 6)",
+ "anchor": "2000-01-03",
+ "anchor_note": "first row of the runs' selection files; decision and universe-refresh rows are counted from it",
+ "condense": {
+  "created": "2026-11-28T18:38:22+0900",
+  "runs": [
+   {
+    "run": "G3L_us_long_20261128",
+    "n_candidates": 309455,
+    "cut_gen": 783,
+    "n_eligible_top": 21,
+    "n_clusters_top200": 18,
+    "snapshot_id": "24509288c51031e4fe4c810cee6dc0ca3ee56d90b7329ec859383f7b49535963"
+   },
+   {
+    "run": "G3_us_20261128",
+    "n_candidates": 108941,
+    "cut_gen": 272,
+    "n_eligible_top": 56,
+    "n_clusters_top200": 32,
+    "snapshot_id": "24509288c51031e4fe4c810cee6dc0ca3ee56d90b7329ec859383f7b49535963"
+   },
+   {
+    "run": "G2_20261128",
+    "n_candidates": 870240,
+    "cut_gen": null,
+    "n_eligible_top": 200,
+    "n_clusters_top200": 15,
+    "snapshot_id": "24509288c51031e4fe4c810cee6dc0ca3ee56d90b7329ec859383f7b49535963"
+   },
+   {
+    "run": "G1_20261128",
+    "n_candidates": 657744,
+    "cut_gen": null,
+    "n_eligible_top": 200,
+    "n_clusters_top200": 2,
+    "snapshot_id": "3e6577b23b7ee8e23ac218f6c0872c920177064d22123f76bc5681158b789bc1"
+   }
+  ],
+  "dropped_duplicates": 0
+ },
+ "entries": [
+  {
+   "id": "US_C1-01",
+   "name": "G3L_us_long_20261128 head",
+   "kind": "gp",
+   "key": "m4(min(mul(neg(f:mom_63_0),chi(f:magap_10,f:amihud_21)),min(add(f:updays_63,f:beta_252),ext(f:mom_63_0))))|rb21|q0.1|ls",
+   "universe": "us_dv_top300",
+   "source_run": "G3L_us_long_20261128",
+   "gate_t": 3.739692,
+   "gate_sr_x2": 1.59113,
+   "gate_days": [
+    "2012-01-03",
+    "2017-12-29"
+   ],
+   "cluster_size_top200": 1
+  },
+  {
+   "id": "US_C1-02",
+   "name": "G3_us_20261128 head",
+   "kind": "gp",
+   "key": "mul(clo(max(d2(f:dvratio_5_63),ext(f:dlow_126)),clo(d2(f:dvratio_63_252),f:dvratio_21_252)),f:cash_a)|rb21|q0.2|ls",
+   "universe": "us_pit_top300",
+   "source_run": "G3_us_20261128",
+   "gate_t": 3.907052,
+   "gate_sr_x2": 2.402733,
+   "gate_days": [
+    "2016-01-04",
+    "2017-12-29"
+   ],
+   "cluster_size_top200": 1
+  },
+  {
+   "id": "US_C1-03",
+   "name": "G2_20261128 head",
+   "kind": "grammar",
+   "key": "C|ag|-|dlow_252|lo|rb21|q0.1|lh",
+   "universe": "us_pit_top300",
+   "source_run": "G2_20261128",
+   "gate_t": 4.52592,
+   "gate_sr_x2": 1.794148,
+   "gate_days": [
+    "2012-01-03",
+    "2017-12-29"
+   ],
+   "cluster_size_top200": 7
+  },
+  {
+   "id": "US_C1-04",
+   "name": "G1_20261128 head",
+   "kind": "grammar",
+   "key": "C|beta_63|-|updays_252|lo|rb21|q0.2|lh",
+   "universe": "us_pit_top300",
+   "source_run": "G1_20261128",
+   "gate_t": 4.382202,
+   "gate_sr_x2": 1.695299,
+   "gate_days": [
+    "2012-01-03",
+    "2017-12-29"
+   ],
+   "cluster_size_top200": 184
+  }
+ ]
+}

@@ -1,0 +1,13 @@
+{
+ "V1": {
+  "last_gate_id": 1657,
+  "last_gen": 196,
+  "n_trials": 924234
+ },
+ "V2": {
+  "baseline_at": 1795131923,
+  "last_gate_id": 1654,
+  "last_gen": 196,
+  "n_trials": 926164
+ }
+}

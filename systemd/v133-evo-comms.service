@@ -1,0 +1,61 @@
+[Unit]
+Description=V133 EVO comms - AI board <-> Telegram relay (Claude/assistant, paper only, no trading)
+Documentation=file:///opt/v133_evo/README.md
+After=network-online.target
+Wants=network-online.target
+# failure -> alert through the board/Telegram relay (ops/healthcheck.py --unit-failed)
+OnFailure=v133-evo-alert@%n.service
+StartLimitIntervalSec=600
+StartLimitBurst=10
+
+[Service]
+Type=simple
+# --- hardening (WP-H1 / audit I6) -------------------------------------------------------------
+User=v133comms
+Group=v133
+UMask=0002
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+ProtectClock=true
+ProtectHostname=true
+RestrictSUIDSGID=true
+RestrictRealtime=true
+RestrictNamespaces=true
+LockPersonality=true
+SystemCallArchitectures=native
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+# code (src/ analysis/ deploy/ ops/ venv/) stays read-only for the service user; only these may be written:
+ReadWritePaths=/opt/v133_evo/relaykey /opt/v133_evo/comms /opt/v133_evo/logs /opt/v133_evo/state /opt/v133_evo/cache
+# src/ is not writable -> keep bytecode / JIT caches out of it
+Environment=PYTHONPYCACHEPREFIX=/opt/v133_evo/cache/pyc
+Environment=NUMBA_CACHE_DIR=/opt/v133_evo/cache/numba
+Environment=MPLCONFIGDIR=/opt/v133_evo/cache/mpl
+Environment=HOME=/opt/v133_evo/cache/home
+# OOM killer order: negative = protected (collector/arena), positive = first victim (batch jobs)
+OOMScoreAdjust=0
+WorkingDirectory=/opt/v133_evo/src/comms
+EnvironmentFile=-/etc/v133-evo-comms.env
+Environment=PYTHONUNBUFFERED=1
+# relay key lives in its own dir (v133comms:v133comms 0700) so no other service user can read, unlink or recreate it
+Environment=COMMS_RELAY_KEY_PATH=/opt/v133_evo/relaykey/relay.key
+ExecStart=/opt/v133_evo/venv/bin/python /opt/v133_evo/src/comms/tgrelay.py
+Restart=always
+# tgrelay exits 78 (EX_CONFIG) when TG_ALLOWED_USER_IDS is empty: do not crash-loop, go to failed -> OnFailure alert
+RestartPreventExitStatus=78
+RestartSec=5
+MemoryMax=256M
+Nice=10
+StandardOutput=append:/opt/v133_evo/logs/comms.out
+StandardError=append:/opt/v133_evo/logs/comms.err
+TimeoutStopSec=30
+
+[Install]
+WantedBy=multi-user.target

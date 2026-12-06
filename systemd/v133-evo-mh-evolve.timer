@@ -1,0 +1,12 @@
+# DISABLED on the server (2026-11-21 check). Do not `enable` without a review - see ops/README.md.
+[Unit]
+Description=V133 EVO mh evolution every 2 h at odd hours :40 KST (off :00 evolve, :05 exittune, :30 discover)
+
+[Timer]
+OnCalendar=*-*-* 01,03,05,07,09,11,13,15,17,19,21,23:40:00 Asia/Seoul
+Persistent=false
+AccuracySec=1m
+Unit=v133-evo-mh-evolve.service
+
+[Install]
+WantedBy=timers.target

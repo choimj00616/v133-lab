@@ -1,0 +1,40 @@
+[Unit]
+Description=V133 EVO health check (state freshness, unit states, failed oneshots) -> board/Telegram alert
+# no OnFailure= (the checker must not alert about itself through itself); a dead checker is caught by HC_PING_URL (dead-man switch)
+
+[Service]
+Type=oneshot
+User=v133evo
+Group=v133
+UMask=0002
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+ProtectClock=true
+ProtectHostname=true
+RestrictSUIDSGID=true
+RestrictRealtime=true
+RestrictNamespaces=true
+LockPersonality=true
+SystemCallArchitectures=native
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+Environment=PYTHONPYCACHEPREFIX=/opt/v133_evo/cache/pyc
+Environment=HOME=/opt/v133_evo/cache/home
+ReadWritePaths=/opt/v133_evo/state /opt/v133_evo/comms /opt/v133_evo/logs /opt/v133_evo/cache
+WorkingDirectory=/opt/v133_evo/ops
+EnvironmentFile=-/etc/v133-evo-ops.env
+ExecStart=/opt/v133_evo/venv/bin/python /opt/v133_evo/ops/healthcheck.py
+Nice=5
+TimeoutStartSec=120
+RuntimeMaxSec=180
+OOMScoreAdjust=-200
+MemoryMax=256M
+StandardOutput=append:/opt/v133_evo/logs/healthcheck.out
+StandardError=append:/opt/v133_evo/logs/healthcheck.err

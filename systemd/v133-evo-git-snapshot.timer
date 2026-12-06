@@ -1,0 +1,13 @@
+[Unit]
+Description=V133 EVO daily git snapshot at 04:20 KST
+
+[Timer]
+OnCalendar=*-*-* 04:20:00 Asia/Seoul
+Persistent=true
+RandomizedDelaySec=120s
+FixedRandomDelay=true
+AccuracySec=1m
+Unit=v133-evo-git-snapshot.service
+
+[Install]
+WantedBy=timers.target

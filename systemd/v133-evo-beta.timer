@@ -1,0 +1,11 @@
+[Unit]
+Description=V133 EVO beta attribution every 2 hours (:40 KST) - off the :00 evolution slot
+
+[Timer]
+OnCalendar=*-*-* 00,02,04,06,08,10,12,14,16,18,20,22:40:00 Asia/Seoul
+Persistent=false
+AccuracySec=1m
+Unit=v133-evo-beta.service
+
+[Install]
+WantedBy=timers.target

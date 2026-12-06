@@ -1,0 +1,14 @@
+[Unit]
+Description=v133 lab pipeline verifier (read-only checks of every 1d cycle + periodic health; records logs/verify, posts transitions; never acts)
+
+[Service]
+Type=oneshot
+Environment=PYTHONPATH=/opt/v133_lab/repo
+Environment=HOME=/root
+Environment=TZ=Asia/Seoul
+Nice=10
+MemoryMax=1G
+TimeoutStartSec=300
+ExecStart=/opt/v133_lab/venv/bin/python -m lab.ops.verify --post
+StandardOutput=null
+StandardError=append:/opt/v133_lab/logs/verify_service.err

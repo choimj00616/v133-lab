@@ -1,0 +1,107 @@
+{
+ "exec_review": {
+  "ts": 1794820485,
+  "rule": "carry_spot_hedgeable_v1",
+  "n_trials": 48245,
+  "var_sr": 0.0001997626007592224,
+  "panel": {
+   "T": 12872,
+   "N": 496,
+   "h2_index": 12869,
+   "spot_hedgeable_last": 293,
+   "spot_meta": true
+  },
+  "items": {
+   "abd5f83e02f03a75": {
+    "descr": "carry[ts_ewm42(fund_180)] {\"hold\": 6, \"k\": 8, \"min_apr\": 0.05, \"phase\": 0, \"rebal\": 6, \"univ\": 150}",
+    "status": "promoted",
+    "old": {
+     "fitness": 3.9741526621925947,
+     "sr": 5.073988380590315,
+     "ho_sr": 12.689691344210718,
+     "ho_ret": 0.14451754207855863,
+     "dsr": 0.9980872918606508,
+     "null_p": null
+    },
+    "new": {
+     "dsr": 0.0014859089928589975,
+     "null_p": 0.009900990099009901,
+     "ho_sr": -0.6670280224737113,
+     "ho_ret": -0.004152749513406348,
+     "ho_mdd": 0.003880743433086309,
+     "passed": false,
+     "spot_share": 1.0,
+     "hedge_ok": true,
+     "rule": "carry_spot_hedgeable_v1",
+     "h2_bars": 3,
+     "sr": 1.3789378128556464,
+     "sr_bar": 0.029466097628675043,
+     "pos_folds": 4,
+     "btc_corr": -0.06474380588598427,
+     "fitness": -2.113466092660749
+    },
+    "elapsed_s": 9.5
+   },
+   "04c5ce93727918aa": {
+    "descr": "carry[ts_ewm18(fund_180)] {\"hold\": 18, \"k\": 8, \"min_apr\": 0.05, \"phase\": 0, \"rebal\": 18, \"univ\": 150}",
+    "status": "promoted",
+    "old": {
+     "fitness": 3.910261792460726,
+     "sr": 4.8348919902794565,
+     "ho_sr": 11.331340296459738,
+     "ho_ret": 0.13036939396769753,
+     "dsr": 0.9974095710454682,
+     "null_p": null
+    },
+    "new": {
+     "dsr": 0.4592230047168262,
+     "null_p": 0.009900990099009901,
+     "ho_sr": 2.1010260878141196,
+     "ho_ret": 0.012913022005012063,
+     "ho_mdd": 0.0014711646075511453,
+     "passed": false,
+     "spot_share": 1.0,
+     "hedge_ok": true,
+     "rule": "carry_spot_hedgeable_v1",
+     "h2_bars": 3,
+     "sr": 2.7506448585515835,
+     "sr_bar": 0.058777683219844216,
+     "pos_folds": 4,
+     "btc_corr": -0.07305715622611716,
+     "fitness": 0.7491283535243769
+    },
+    "elapsed_s": 7.3
+   },
+   "791c6344f1ff1f0c": {
+    "descr": "carry[ts_ewm42(fund_180)] {\"hold\": 6, \"k\": 12, \"min_apr\": 0.05, \"phase\": 0, \"rebal\": 18, \"univ\": 150}",
+    "status": "promoted",
+    "old": {
+     "fitness": 3.6777931735467657,
+     "sr": 4.615022777459776,
+     "ho_sr": 13.677354904498383,
+     "ho_ret": 0.12007538976562036,
+     "dsr": 0.9849737527216,
+     "null_p": null
+    },
+    "new": {
+     "dsr": 0.4303684667193671,
+     "null_p": 0.009900990099009901,
+     "ho_sr": 0.3175269706345392,
+     "ho_ret": 0.001907315772229039,
+     "ho_mdd": 0.0024743614459327226,
+     "passed": false,
+     "spot_share": 1.0,
+     "hedge_ok": true,
+     "rule": "carry_spot_hedgeable_v1",
+     "h2_bars": 3,
+     "sr": 2.7149470739379282,
+     "sr_bar": 0.058014868249693353,
+     "pos_folds": 4,
+     "btc_corr": -0.07606824908965458,
+     "fitness": 0.3687610139754369
+    },
+    "elapsed_s": 7.8
+   }
+  }
+ }
+}

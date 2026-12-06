@@ -1,0 +1,533 @@
+{
+ "ts": 1794833712,
+ "window": {
+  "start_ms": 1794660847785,
+  "end_ms": 1794833647785,
+  "hours": 48.0
+ },
+ "script_sha256": "3cf8af4a0342efcfb2f9fe617a5a358c",
+ "rules": {
+  "entry_price": "touch of the first tape quote at/after ts_open (not the fill-time mid)",
+  "optimistic": "last touches my price (queue ahead = 0)",
+  "conservative": "last trades THROUGH my price (queue ahead = all) -> the only boundary used for the verdict",
+  "entry_window_s": 120.0,
+  "leg_hedge_s": 30.0,
+  "exit_variants": [
+   "X1_taker",
+   "X2_passive30_taker_fallback"
+  ],
+  "exit_passive_s": 30.0,
+  "maker_fee_bps_side": 2.0,
+  "taker_fee_bps_side": 5.5,
+  "slip_bps_per_taker_entry_leg": 1.0,
+  "itt": "every executed model entry is a signal; unfilled signals count as 0 in the denominator",
+  "cluster": "(pair, 30 min bucket)",
+  "bootstrap": 2000,
+  "seed": 7,
+  "alpha": "two exit variants -> each judged at alpha/2 (97.5% CI)",
+  "frozen": "2026-11-16 21:00 KST, evaluated 2026-11-17..2026-12-14"
+ },
+ "n_trades": 9769,
+ "legs": [
+  "1000PEPEUSDT",
+  "AAVEUSDT",
+  "ADAUSDT",
+  "ARBUSDT",
+  "AVAXUSDT",
+  "BCHUSDT",
+  "BNBUSDT",
+  "BTCUSDT",
+  "DOGEUSDT",
+  "ENAUSDT",
+  "ETHUSDT",
+  "FARTCOINUSDT",
+  "HBARUSDT",
+  "LINKUSDT",
+  "LTCUSDT",
+  "NEARUSDT",
+  "ONDOUSDT",
+  "OPUSDT",
+  "SOLUSDT",
+  "SUIUSDT",
+  "TIAUSDT",
+  "TRUMPUSDT",
+  "UNIUSDT",
+  "USELESSUSDT",
+  "XLMUSDT",
+  "XMRUSDT",
+  "XRPUSDT",
+  "ZECUSDT",
+  "ZROUSDT"
+ ],
+ "missing_tape_legs": [],
+ "tape_rows": 2151621,
+ "cells": {
+  "TT|X1_taker": {
+   "n": 9769,
+   "mean": -19.360081402945237,
+   "ci": [
+    -27.235511602682756,
+    -11.389578945153064
+   ],
+   "n_clusters": 569,
+   "judged_nonzero": true,
+   "gross": 4.625178091373527,
+   "gross_ci": [
+    -3.2356965785331355,
+    12.600223760488133
+   ]
+  },
+  "TT|X2_passive30_taker_fallback": {
+   "n": 9769,
+   "mean": -14.918526195643164,
+   "ci": [
+    -22.94427714400586,
+    -6.943669833265856
+   ],
+   "n_clusters": 569,
+   "judged_nonzero": true,
+   "gross": 3.378740668928442,
+   "gross_ci": [
+    -4.64999784192706,
+    11.422654823471591
+   ]
+  },
+  "cons|X1_taker": {
+   "n": 9769,
+   "mean": -17.474660410705617,
+   "ci": [
+    -25.284815768651317,
+    -9.54022639583621
+   ],
+   "n_clusters": 569,
+   "judged_nonzero": true,
+   "gross": -0.008850194716268094,
+   "gross_ci": [
+    -7.955212719187199,
+    8.015857439965657
+   ]
+  },
+  "cons|X2_passive30_taker_fallback": {
+   "n": 9769,
+   "mean": -15.350370999207264,
+   "ci": [
+    -23.23806862924743,
+    -7.160468573403978
+   ],
+   "n_clusters": 569,
+   "judged_nonzero": true,
+   "gross": -2.79401927436337,
+   "gross_ci": [
+    -10.711887273007711,
+    5.429543867039951
+   ]
+  },
+  "opt|X1_taker": {
+   "n": 9769,
+   "mean": -14.946435913595042,
+   "ci": [
+    -22.982216021904577,
+    -6.84946436657691
+   ],
+   "n_clusters": 569,
+   "judged_nonzero": true,
+   "gross": 1.9061078472811974,
+   "gross_ci": [
+    -6.198803097913916,
+    10.089825927499676
+   ]
+  },
+  "opt|X2_passive30_taker_fallback": {
+   "n": 9769,
+   "mean": -10.504367788339986,
+   "ci": [
+    -18.3285883502183,
+    -2.3924212313888273
+   ],
+   "n_clusters": 569,
+   "judged_nonzero": true,
+   "gross": 0.6791719803159675,
+   "gross_ci": [
+    -7.3285637871318015,
+    8.84648810797487
+   ]
+  }
+ },
+ "cells_ex_xmr_zec": {
+  "TT|X1_taker": {
+   "n": 5523,
+   "mean": -20.700302130368243,
+   "ci": [
+    -28.49074821583593,
+    -14.193068457394888
+   ],
+   "n_clusters": 477,
+   "judged_nonzero": true,
+   "gross": 3.2736250831026967,
+   "gross_ci": [
+    -4.515091566087283,
+    9.78417046160633
+   ]
+  },
+  "TT|X2_passive30_taker_fallback": {
+   "n": 5523,
+   "mean": -15.824049353456902,
+   "ci": [
+    -23.482939357478404,
+    -9.228973106937277
+   ],
+   "n_clusters": 477,
+   "judged_nonzero": true,
+   "gross": 2.4996877459455953,
+   "gross_ci": [
+    -5.1034135759807,
+    9.115917827962829
+   ]
+  },
+  "cons|X1_taker": {
+   "n": 5523,
+   "mean": -18.766948153939015,
+   "ci": [
+    -26.28324023580585,
+    -12.363834257315395
+   ],
+   "n_clusters": 477,
+   "judged_nonzero": true,
+   "gross": -1.0765624939716065,
+   "gross_ci": [
+    -8.551771738736385,
+    5.256993526212752
+   ]
+  },
+  "cons|X2_passive30_taker_fallback": {
+   "n": 5523,
+   "mean": -17.38701608057494,
+   "ci": [
+    -25.034765892519772,
+    -10.842279556455898
+   ],
+   "n_clusters": 477,
+   "judged_nonzero": true,
+   "gross": -4.256199495385732,
+   "gross_ci": [
+    -11.799598489720275,
+    2.077117294900685
+   ]
+  },
+  "opt|X1_taker": {
+   "n": 5523,
+   "mean": -14.77638365119418,
+   "ci": [
+    -22.526230082360204,
+    -8.227286579492175
+   ],
+   "n_clusters": 477,
+   "judged_nonzero": true,
+   "gross": 1.9335565986700252,
+   "gross_ci": [
+    -5.798134380001595,
+    8.424541104643957
+   ]
+  },
+  "opt|X2_passive30_taker_fallback": {
+   "n": 5523,
+   "mean": -9.90823103991429,
+   "ci": [
+    -17.61447158971102,
+    -3.240334850250708
+   ],
+   "n_clusters": 477,
+   "judged_nonzero": true,
+   "gross": 1.1654607942338189,
+   "gross_ci": [
+    -6.57020004048531,
+    7.729756488781453
+   ]
+  }
+ },
+ "cells_filled_only": {
+  "cons|X1_taker": {
+   "n": 4091,
+   "mean": -11.675974301609628,
+   "ci": [
+    -22.458376911859578,
+    -1.686543586886725
+   ],
+   "n_clusters": 376,
+   "judged_nonzero": true,
+   "gross": 3.324025698390372,
+   "gross_ci": [
+    -7.458376911859578,
+    13.313456413113276
+   ]
+  },
+  "cons|X2_passive30_taker_fallback": {
+   "n": 4091,
+   "mean": -8.917262051770512,
+   "ci": [
+    -19.893493097248218,
+    1.4121802543635085
+   ],
+   "n_clusters": 376,
+   "judged_nonzero": false,
+   "gross": 0.9332634921062911,
+   "gross_ci": [
+    -10.16799285754783,
+    11.249466589567746
+   ]
+  },
+  "opt|X1_taker": {
+   "n": 5578,
+   "mean": -11.05352624958224,
+   "ci": [
+    -20.04306424701663,
+    -2.769919106202406
+   ],
+   "n_clusters": 454,
+   "judged_nonzero": true,
+   "gross": 3.9357172068537576,
+   "gross_ci": [
+    -5.053782733436247,
+    12.219024595236526
+   ]
+  },
+  "opt|X2_passive30_taker_fallback": {
+   "n": 5578,
+   "mean": -6.066690394810767,
+   "ci": [
+    -15.046409667827357,
+    2.4172273324691167
+   ],
+   "n_clusters": 454,
+   "judged_nonzero": false,
+   "gross": 3.160541587978762,
+   "gross_ci": [
+    -5.920064959846599,
+    11.605209963671642
+   ]
+  }
+ },
+ "fill_stats": {
+  "cons": {
+   "n_signals": 9769,
+   "fill_rate_both": 0.41877367181901937,
+   "leg_risk_rate": 0.5776435663834579,
+   "unfilled_rate": 0.0076773467089773775,
+   "median_fill_lag_s": 10.56,
+   "median_half_spread_sum_bps": 1.3734417626704931
+  },
+  "opt": {
+   "n_signals": 9769,
+   "fill_rate_both": 0.5709898659023441,
+   "leg_risk_rate": 0.4286006756065104,
+   "unfilled_rate": 0.004094584911454601,
+   "median_fill_lag_s": 6.343,
+   "median_half_spread_sum_bps": 1.3863860189305843
+  }
+ },
+ "per_pair": {
+  "XMRUSDT|ZECUSDT": {
+   "n": 4246,
+   "gross": 1.38,
+   "net": -15.794,
+   "both": 0.486,
+   "share_pct": 43.5
+  },
+  "SOLUSDT|AVAXUSDT": {
+   "n": 2133,
+   "gross": 2.217,
+   "net": -15.341,
+   "both": 0.428,
+   "share_pct": 21.8
+  },
+  "LTCUSDT|BCHUSDT": {
+   "n": 1572,
+   "gross": -5.071,
+   "net": -22.902,
+   "both": 0.363,
+   "share_pct": 16.1
+  },
+  "XRPUSDT|XLMUSDT": {
+   "n": 902,
+   "gross": -2.662,
+   "net": -20.863,
+   "both": 0.197,
+   "share_pct": 9.2
+  },
+  "ONDOUSDT|ENAUSDT": {
+   "n": 244,
+   "gross": 10.59,
+   "net": -7.582,
+   "both": 0.295,
+   "share_pct": 2.5
+  },
+  "USELESSUSDT|FARTCOINUSDT": {
+   "n": 187,
+   "gross": -2.78,
+   "net": -19.465,
+   "both": 0.487,
+   "share_pct": 1.9
+  },
+  "DOGEUSDT|1000PEPEUSDT": {
+   "n": 119,
+   "gross": -2.562,
+   "net": -19.957,
+   "both": 0.395,
+   "share_pct": 1.2
+  },
+  "NEARUSDT|TIAUSDT": {
+   "n": 69,
+   "gross": -10.599,
+   "net": -27.664,
+   "both": 0.29,
+   "share_pct": 0.7
+  },
+  "BTCUSDT|ETHUSDT": {
+   "n": 53,
+   "gross": 8.833,
+   "net": -7.922,
+   "both": 0.528,
+   "share_pct": 0.5
+  },
+  "ARBUSDT|ZROUSDT": {
+   "n": 51,
+   "gross": 1.552,
+   "net": -14.919,
+   "both": 0.588,
+   "share_pct": 0.5
+  },
+  "HBARUSDT|XLMUSDT": {
+   "n": 45,
+   "gross": -15.249,
+   "net": -33.282,
+   "both": 0.133,
+   "share_pct": 0.5
+  },
+  "ETHUSDT|SOLUSDT": {
+   "n": 27,
+   "gross": -4.863,
+   "net": -19.363,
+   "both": 0.63,
+   "share_pct": 0.3
+  },
+  "LTCUSDT|DOGEUSDT": {
+   "n": 20,
+   "gross": -25.747,
+   "net": -44.122,
+   "both": 0.25,
+   "share_pct": 0.2
+  },
+  "BTCUSDT|SOLUSDT": {
+   "n": 18,
+   "gross": -3.751,
+   "net": -19.418,
+   "both": 0.611,
+   "share_pct": 0.2
+  },
+  "ADAUSDT|SUIUSDT": {
+   "n": 17,
+   "gross": 1.379,
+   "net": -16.798,
+   "both": 0.294,
+   "share_pct": 0.2
+  },
+  "TRUMPUSDT|FARTCOINUSDT": {
+   "n": 14,
+   "gross": -20.544,
+   "net": -36.723,
+   "both": 0.429,
+   "share_pct": 0.1
+  },
+  "ETHUSDT|BNBUSDT": {
+   "n": 14,
+   "gross": 2.599,
+   "net": -14.329,
+   "both": 0.571,
+   "share_pct": 0.1
+  },
+  "LINKUSDT|AVAXUSDT": {
+   "n": 13,
+   "gross": 3.624,
+   "net": -13.799,
+   "both": 0.462,
+   "share_pct": 0.1
+  },
+  "SOLUSDT|SUIUSDT": {
+   "n": 13,
+   "gross": 2.379,
+   "net": -14.352,
+   "both": 0.615,
+   "share_pct": 0.1
+  },
+  "AAVEUSDT|UNIUSDT": {
+   "n": 10,
+   "gross": -38.43,
+   "net": -55.68,
+   "both": 0.5,
+   "share_pct": 0.1
+  },
+  "ARBUSDT|OPUSDT": {
+   "n": 2,
+   "gross": 28.698,
+   "net": 11.448,
+   "both": 0.5,
+   "share_pct": 0.0
+  }
+ },
+ "by_exit_reason": {
+  "sl": {
+   "n": 1237,
+   "gross": -99.13,
+   "net": -115.92
+  },
+  "time": {
+   "n": 18,
+   "gross": -24.98,
+   "net": -41.98
+  },
+  "tp": {
+   "n": 24,
+   "gross": 90.94,
+   "net": 73.5
+  },
+  "z_exit": {
+   "n": 8490,
+   "gross": 14.23,
+   "net": -3.34
+  }
+ },
+ "selection_bias": {
+  "unfilled_n": 5678,
+  "filled_n": 4091,
+  "filled_ledger_gross": 3.3418945289685618,
+  "unfilled_ledger_gross": 11.337795531699625,
+  "adverse_selection": true
+ },
+ "ledger": {
+  "n": 9769,
+  "ledger_gross": 7.98932270928456,
+  "ledger_net": -16.006912386603158
+ },
+ "delay_sensitivity": {
+  "0": {
+   "n": 9769,
+   "mean": -6.735998333829599
+  },
+  "2": {
+   "n": 9769,
+   "mean": -6.876928872065826
+  },
+  "4": {
+   "n": 9769,
+   "mean": -5.629950260291648
+  },
+  "10": {
+   "n": 9769,
+   "mean": -5.461091325692675
+  },
+  "30": {
+   "n": 9769,
+   "mean": -5.241779453825195
+  }
+ }
+}

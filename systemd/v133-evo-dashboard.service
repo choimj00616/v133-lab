@@ -1,0 +1,59 @@
+[Unit]
+Description=V133 EVO dashboard (Flask via gunicorn, :8080)
+After=network-online.target
+# failure -> alert through the board/Telegram relay (ops/healthcheck.py --unit-failed)
+OnFailure=v133-evo-alert@%n.service
+StartLimitIntervalSec=600
+StartLimitBurst=10
+
+[Service]
+Type=simple
+# --- hardening (WP-H1 / audit I6) -------------------------------------------------------------
+User=v133web
+Group=v133
+UMask=0002
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+ProtectClock=true
+ProtectHostname=true
+RestrictSUIDSGID=true
+RestrictRealtime=true
+RestrictNamespaces=true
+LockPersonality=true
+SystemCallArchitectures=native
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+# code (src/ analysis/ deploy/ ops/ venv/) stays read-only for the service user; only these may be written:
+ReadWritePaths=/opt/v133_evo/logs /opt/v133_evo/db /opt/v133_evo/cache
+# src/ is not writable -> keep bytecode / JIT caches out of it
+Environment=PYTHONPYCACHEPREFIX=/opt/v133_evo/cache/pyc
+Environment=NUMBA_CACHE_DIR=/opt/v133_evo/cache/numba
+Environment=MPLCONFIGDIR=/opt/v133_evo/cache/mpl
+Environment=HOME=/opt/v133_evo/cache/home
+# OOM killer order: negative = protected (collector/arena), positive = first victim (batch jobs)
+OOMScoreAdjust=0
+WorkingDirectory=/opt/v133_evo/src
+Environment=PYTHONUNBUFFERED=1
+Environment=TZ=Asia/Seoul
+# Loopback by default: src/dashboard.py REFUSES to start on a non-loopback bind without credentials.
+# Reach it via SSH tunnel (ssh -L 8080:127.0.0.1:8080 host) or a TLS reverse proxy; then close ufw 8080 (ops/README.md).
+# To bind elsewhere, set DASHBOARD_BIND (+ DASHBOARD_USER and DASHBOARD_PASSWORD or DASHBOARD_PASSWORD_FILE) in the env file.
+Environment=DASHBOARD_BIND=127.0.0.1:8080
+# /etc/v133-evo-dashboard.env (root:root 0600): DASHBOARD_USER=..., DASHBOARD_PASSWORD=... (>= min length) or DASHBOARD_PASSWORD_FILE=/etc/v133-evo-dashboard.pw
+# (the password FILE is read by the service user: root:v133web 0640). Values here override Environment= above.
+EnvironmentFile=-/etc/v133-evo-dashboard.env
+ExecStart=/opt/v133_evo/venv/bin/gunicorn --workers 2 --threads 2 --bind ${DASHBOARD_BIND} --timeout 60 --access-logfile /opt/v133_evo/logs/dashboard.access.log --error-logfile /opt/v133_evo/logs/dashboard.err dashboard:app
+Restart=always
+RestartSec=5
+MemoryMax=1G
+TimeoutStopSec=30
+
+[Install]
+WantedBy=multi-user.target

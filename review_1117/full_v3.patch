@@ -1,0 +1,878 @@
+--- a/src/mh/db.py
++++ b/src/mh/db.py
+@@ -55,7 +55,7 @@
+ CREATE TABLE IF NOT EXISTS trial_ledger (
+   lane TEXT NOT NULL, gen INTEGER NOT NULL, ts INTEGER,
+   n1 INTEGER DEFAULT 0, n2 INTEGER DEFAULT 0, n_trials INTEGER DEFAULT 0,
+-  n_rows INTEGER DEFAULT 0, sum_sr REAL DEFAULT 0, sum_sr2 REAL DEFAULT 0,
++  n_rows INTEGER DEFAULT 0, sum_sr REAL DEFAULT 0, sum_sr2 REAL DEFAULT 0, sr_n INTEGER,
+   mean_sr_bar REAL, var_sr REAL,
+   PRIMARY KEY (lane, gen)
+ );
+@@ -89,9 +89,13 @@
+         con.commit()
+     lcols = {r[1] for r in con.execute("PRAGMA table_info(trial_ledger)")}
+     for name, decl in (("sum_sr", "REAL DEFAULT 0"), ("sum_sr2", "REAL DEFAULT 0"),
+-                       ("n_rows", "INTEGER DEFAULT 0")):
++                       ("n_rows", "INTEGER DEFAULT 0"), ("sr_n", "INTEGER")):
+         if name not in lcols:
+             con.execute(f"ALTER TABLE trial_ledger ADD COLUMN {name} {decl}")
++    # rows written before ``sr_n`` existed: their sums cover the stage-1 values of that cycle,
++    # i.e. n1 of them (the 4 h migration seed row is the exception: this function inserts it
++    # with sr_n = 0 so trial_stats leaves it out of the variance)
++    con.execute("UPDATE trial_ledger SET sr_n = n1 WHERE sr_n IS NULL")
+     con.commit()
+     n = con.execute("SELECT COUNT(*) FROM trial_ledger").fetchone()[0]
+     if n == 0:
+@@ -102,10 +106,13 @@
+             "FROM genomes WHERE fidelity IN (1,2) AND sr_bar IS NOT NULL "
+             "GROUP BY COALESCE(lane,'4h')").fetchall()
+         for lane, gen, cnt, n2, s, s2, nrow in rows:
++            # the seeded sums are ``SUM(CASE WHEN fidelity=2 THEN sr_bar END)``: stage-2 SRs of a
++            # different population, so they are recorded with sr_n = 0 and left out of var_sr
++            # (trial_stats).  N still counts them.
+             con.execute("INSERT OR REPLACE INTO trial_ledger (lane, gen, ts, n1, n2, n_trials, n_rows, "
+-                        "sum_sr, sum_sr2) VALUES (?,?,?,?,?,?,?,?,?)",
++                        "sum_sr, sum_sr2, sr_n) VALUES (?,?,?,?,?,?,?,?,?,?)",
+                         (lane, gen, now(), int(cnt), int(n2 or 0), int(cnt), int(nrow),
+-                         float(s or 0), float(s2 or 0)))
++                         float(s or 0), float(s2 or 0), 0))
+         if rows:
+             con.commit()
+     # every key that already has a row must survive pruning in the permanent ledger
+@@ -180,22 +187,37 @@
+     ``N`` is the number of *trials* — one per evaluated key, cheap (fidelity 1) and full
+     (fidelity 2) alike — read from the cumulative ``trial_ledger``, so pruning rows does not
+     deflate the hurdle.  Global N is used (design: N 전역); ``var_sr`` comes from this lane's
+-    pooled full-fidelity ledger sums, **never** from another lane: a 4 h per-bar SR variance
+-    is ~6x smaller than a daily one and would inflate the DSR of a sub-daily lane.
+-    ``var_sr`` is ``None`` until the lane has enough full-fidelity trials to estimate it, and
+-    the gate then fails closed.
++    pooled ledger sums, **never** from another lane: a 4 h per-bar SR variance is ~6x smaller
++    than a daily one and would inflate the DSR of a sub-daily lane.
++    ``var_sr`` is ``None`` until the lane has enough trials to estimate it, and the gate then
++    fails closed.
++
++    Denominator: the sums in ``trial_ledger`` are accumulated over the **stage-1** population
++    passed to every cycle (``evolve.py`` -> ``ledger_add(..., sr_bars=res1)``), so they must be
++    divided by the number of values actually summed, ``sr_n`` — not by ``n2`` (the old rule:
++    mixed populations, a lane with a large stage-1 mean then gets ``sum_sr2/n2 - mu^2 < 0``,
++    the variance disappears and every gate of that lane fails closed for good: 2026-11-17
++    09:00 round, gen 42 1h promotion on var 3.1e-05, then gate_log 229-254 dead).
++
++    Rows with ``sr_n = 0`` are **left out of the variance**: the migration seed row written by
++    :func:`migrate` sums the ``sr_bar`` of fidelity-2 rows, which is the **stage-2** SR of the
++    top ~35 % keys — a different population from the stage-1 SRs every ``ledger_add`` row holds
++    (4 h gen 16).  Keeping it would lower the 4 h variance by ~12 % (4.113e-04 instead of
++    4.661e-04) and loosen the hurdle; ``N`` still counts its trials, so excluding it only ever
++    makes the gate stricter.
+     """
+     tot = con.execute("SELECT COALESCE(SUM(n_trials),0) FROM trial_ledger").fetchone()[0]
+     rows_n = con.execute("SELECT COUNT(*) FROM genomes WHERE fidelity IN (1,2) AND sr_bar IS NOT NULL").fetchone()[0]
+     tot = max(int(tot), int(rows_n))
+     var = None
+     if lane:
+-        n2, s, s2 = con.execute("SELECT COALESCE(SUM(n2),0), COALESCE(SUM(sum_sr),0), "
+-                                "COALESCE(SUM(sum_sr2),0) FROM trial_ledger WHERE lane=?",
++        nd, s, s2 = con.execute("SELECT COALESCE(SUM(COALESCE(sr_n, n1)),0), "
++                                "COALESCE(SUM(sum_sr),0), COALESCE(SUM(sum_sr2),0) "
++                                "FROM trial_ledger WHERE lane=? AND COALESCE(sr_n, n1) > 0",
+                                 (lane,)).fetchone()
+-        if n2 and n2 > 30 and s2 > 0:
+-            mu = s / n2
+-            var = max(0.0, s2 / n2 - mu * mu) * n2 / max(1, n2 - 1)
++        if nd and nd > 30 and s2 > 0:
++            mu = s / nd
++            var = max(0.0, s2 / nd - mu * mu) * nd / max(1, nd - 1)
+     return int(tot), (float(var) if var and var > 0 else None)
+ 
+ 
+@@ -209,17 +231,21 @@
+     """Accumulate this cycle's trials (called once per cycle, before the gate).
+ 
+     ``n_trials`` counts evaluated **keys** (``n1``): every fidelity-2 key was also a
+-    fidelity-1 evaluation, and the historical N counted distinct keys.  ``n2``/``sum_sr``/
+-    ``sum_sr2`` keep the full-fidelity population so ``var_sr`` survives pruning.
++    fidelity-1 evaluation, and the historical N counted distinct keys.  ``n2`` only records
++    how many keys got the full-fidelity pass, while ``sum_sr``/``sum_sr2`` are accumulated
++    over the stage-1 SRs (``sr_bars``) of the keys sent in; ``sr_n`` is how many values were
++    actually summed, and ``trial_stats`` divides by it so ``var_sr`` survives pruning.
+     """
+     sr = np.asarray([x for x in (sr_bars or []) if x is not None and np.isfinite(x)], np.float64)
+     con.execute(
+-        "INSERT INTO trial_ledger (lane, gen, ts, n1, n2, n_trials, n_rows, sum_sr, sum_sr2) "
+-        "VALUES (?,?,?,?,?,?,?,?,?) ON CONFLICT(lane, gen) DO UPDATE SET "
++        "INSERT INTO trial_ledger (lane, gen, ts, n1, n2, n_trials, n_rows, sum_sr, sum_sr2, sr_n) "
++        "VALUES (?,?,?,?,?,?,?,?,?,?) ON CONFLICT(lane, gen) DO UPDATE SET "
+         "n1=n1+excluded.n1, n2=n2+excluded.n2, n_trials=n_trials+excluded.n_trials, "
+-        "n_rows=n_rows+excluded.n_rows, sum_sr=sum_sr+excluded.sum_sr, sum_sr2=sum_sr2+excluded.sum_sr2",
++        "n_rows=n_rows+excluded.n_rows, sum_sr=sum_sr+excluded.sum_sr, sum_sr2=sum_sr2+excluded.sum_sr2, "
++        "sr_n=COALESCE(sr_n,0)+excluded.sr_n",
+         (lane, int(gen), now(), int(n1), int(n2), int(n1), int(n1),
+-         float(sr.sum()) if len(sr) else 0.0, float((sr * sr).sum()) if len(sr) else 0.0))
++         float(sr.sum()) if len(sr) else 0.0, float((sr * sr).sum()) if len(sr) else 0.0,
++         int(len(sr))))
+     con.commit()
+ 
+ 
+@@ -233,7 +259,8 @@
+                       "AND created_ts < ?", (t - int(f1 * 86400),))
+     n1 = cur.rowcount
+     cur = con.execute("DELETE FROM genomes WHERE fidelity=2 AND status='evaluated' AND gated_ts IS NULL "
+-                      "AND paper=0 AND created_ts < ?", (t - int(f2 * 86400),))
++                      "AND paper=0 AND created_ts < ? "
++                      "AND key NOT IN (SELECT key FROM paper)", (t - int(f2 * 86400),))
+     n2 = cur.rowcount
+     con.execute("DELETE FROM elite_returns WHERE key NOT IN (SELECT key FROM genomes)")
+     con.commit()
+--- a/src/mh/evolve.py
++++ b/src/mh/evolve.py
+@@ -569,9 +569,12 @@
+                                    "lane": C.LANE, "h2_bars": r.get("h2_bars"),
+                                    "terms": C.TERMS_TAG}))
+     # forward paper: all promoted + the best elites (shadow)
+-    # shadow-track a diverse set: every promoted genome + the best few per island
+-    top = [r[0] for r in con.execute("SELECT key FROM genomes WHERE status='promoted' AND lane=?",
+-                                     (C.LANE,))]
++    # shadow-track a diverse set: every promoted genome + the best few per island.
++    # ``demoted_dsr_bug`` books stay in the shadow set: they were promoted on a broken trial
++    # count (2026-11-17 round), so their forward record is still the evidence that decides
++    # them - demoting the status must not stop the paper tracking that can re-judge it.
++    top = [r[0] for r in con.execute("SELECT key FROM genomes WHERE status IN "
++                                     "('promoted','demoted_dsr_bug') AND lane=?", (C.LANE,))]
+     per_isl = max(1, C.PAPER_TOP_ELITES // len(C.ISLANDS))
+     for isl in C.ISLANDS:
+         top += [r[0] for r in con.execute(
+--- a/src/mh/paper.py
++++ b/src/mh/paper.py
+@@ -26,7 +26,11 @@
+ from mh import panel as PN  # noqa: E402
+ 
+ log = logging.getLogger("mh.paper")
+-STATUS = os.path.join(C.STATE_DIR, "mh_paper_status.json")
++# One template instance per lane (systemd ``v133-evo-mh-paper@<lane>.service``), so the status
++# file carries the lane: the 1 h run must not overwrite the 4 h run's record.  The 4 h lane also
++# keeps writing the legacy unsuffixed name for readers that predate the template.
++STATUS = os.path.join(C.STATE_DIR, "mh_paper_status_%s.json" % C.LANE)
++LEGACY_STATUS = os.path.join(C.STATE_DIR, "mh_paper_status.json")
+ DAY_MS = 86_400_000
+ 
+ 
+@@ -55,7 +59,7 @@
+     con = D.connect()
+     rows = [dict(r) for r in con.execute(
+         "SELECT key, genome, status, paper_since FROM genomes WHERE paper=1 AND lane=?", (C.LANE,))]
+-    st = {"ts": D.now(), "tracked": len(rows)}
++    st = {"ts": D.now(), "lane": C.LANE, "tracked": len(rows)}
+     if not rows:
+         st["note"] = "no genomes flagged for paper tracking yet"
+         _write(st)
+@@ -106,10 +110,12 @@
+ 
+ 
+ def _write(st):
+-    tmp = STATUS + ".tmp"
+-    with open(tmp, "w") as f:
+-        json.dump(st, f, indent=1)
+-    os.replace(tmp, STATUS)
++    names = [STATUS] + ([LEGACY_STATUS] if C.LANE == "4h" else [])
++    for path in names:
++        tmp = path + ".tmp"
++        with open(tmp, "w") as f:
++            json.dump(st, f, indent=1)
++        os.replace(tmp, path)
+ 
+ 
+ def main():
+--- a/src/mh/report.py
++++ b/src/mh/report.py
+@@ -1,4 +1,8 @@
+-"""Markdown/JSON report for the mid-horizon lane -> reports/mh_latest.md/.json"""
++"""Markdown/JSON report for one mid-horizon lane -> reports/mh_latest[_<lane>].md/.json
++
++The 4 h lane keeps the original ``mh_latest.*`` names; every other lane writes
++``mh_latest_<lane>.*`` so the hourly paper run cannot overwrite the 4 h report.
++"""
+ import json
+ import os
+ import sys
+@@ -33,7 +37,9 @@
+ 
+ def paper_stats(con):
+     out = []
+-    for k, n, t0, t1 in con.execute("SELECT key, COUNT(*), MIN(ts), MAX(ts) FROM paper GROUP BY key"):
++    for k, n, t0, t1 in con.execute(
++            "SELECT p.key, COUNT(*), MIN(p.ts), MAX(p.ts) FROM paper p JOIN genomes g ON g.key=p.key "
++            "WHERE g.lane=? GROUP BY p.key", (C.LANE,)):
+         x = np.array([r[0] for r in con.execute("SELECT net FROM paper WHERE key=? ORDER BY ts", (k,))])
+         sd = x.std(ddof=1) if len(x) > 2 else 0
+         out.append({"key": k, "bars": n, "from": t0, "to": t1, "cum": float(x.sum()),
+@@ -44,7 +50,8 @@
+ def ensemble(con, k=10, max_corr=0.5):
+     S = D.get_series(con)
+     rows = [r[0] for r in con.execute(
+-        "SELECT key FROM genomes WHERE status IN ('elite','promoted') ORDER BY fitness DESC LIMIT 200")]
++        "SELECT key FROM genomes WHERE lane=? AND status IN ('elite','promoted') "
++        "ORDER BY fitness DESC LIMIT 200", (C.LANE,))]
+     picked = []
+     for key in rows:
+         if key not in S:
+@@ -72,22 +79,31 @@
+ 
+ def write():
+     con = D.connect()
+-    runs = [dict(r) for r in con.execute("SELECT * FROM runs ORDER BY gen DESC LIMIT 12")]
+-    cnt = dict(con.execute("SELECT status, COUNT(*) FROM genomes GROUP BY status").fetchall())
+-    kinds = dict(con.execute("SELECT kind, COUNT(*) FROM genomes GROUP BY kind").fetchall())
++    runs = [dict(r) for r in con.execute(
++        "SELECT * FROM runs WHERE COALESCE(json_extract(notes,'$.lane'),'4h')=? "
++        "ORDER BY gen DESC LIMIT 12", (C.LANE,))]
++    cnt = dict(con.execute("SELECT status, COUNT(*) FROM genomes WHERE lane=? GROUP BY status",
++                           (C.LANE,)).fetchall())
++    kinds = dict(con.execute("SELECT kind, COUNT(*) FROM genomes WHERE lane=? GROUP BY kind",
++                             (C.LANE,)).fetchall())
+     n_trials, var_sr = D.trial_stats(con, lane=C.LANE)
+     var_txt = f"{var_sr:.2e}" if var_sr else "추정 불가(게이트 fail-closed)"
+     elites = [dict(r) for r in con.execute(
+-        "SELECT * FROM genomes WHERE status IN ('elite','promoted') ORDER BY fitness DESC LIMIT 25")]
+-    prom = [dict(r) for r in con.execute("SELECT * FROM genomes WHERE status='promoted' ORDER BY fitness DESC")]
++        "SELECT * FROM genomes WHERE lane=? AND status IN ('elite','promoted') "
++        "ORDER BY fitness DESC LIMIT 25", (C.LANE,))]
++    prom = [dict(r) for r in con.execute(
++        "SELECT * FROM genomes WHERE status='promoted' AND lane=? ORDER BY fitness DESC", (C.LANE,))]
+     gated = [dict(r) for r in con.execute(
+-        "SELECT * FROM genomes WHERE gated_ts IS NOT NULL ORDER BY gated_ts DESC LIMIT 15")]
++        "SELECT * FROM genomes WHERE lane=? AND gated_ts IS NOT NULL "
++        "ORDER BY gated_ts DESC LIMIT 15", (C.LANE,))]
+     isl = [dict(r) for r in con.execute(
+         "SELECT island, COUNT(*) n, MAX(fitness) best, AVG(CASE WHEN status IN ('elite','promoted') THEN fitness END) "
+-        "elite_avg FROM genomes GROUP BY island")]
++        "elite_avg FROM genomes WHERE lane=? GROUP BY island", (C.LANE,))]
+     ps = paper_stats(con)
+     hf = _load("histfetch_status.json")
+-    pst = _load("mh_paper_status.json")
++    pst = _load("mh_paper_status_%s.json" % C.LANE)
++    if not pst and C.LANE == "4h":          # first template run has not happened yet
++        pst = _load("mh_paper_status.json")
+     L = ["# V133 EVO — 중장기(mh) 진화 리포트", "",
+          f"- 생성: {time.strftime('%Y-%m-%d %H:%M:%S KST')}",
+          "- 대상: Bybit USDT 무기한 공개 데이터, "
+@@ -103,7 +119,8 @@
+     L += ["## 아카이브", "",
+           f"- 상태별: {cnt} · 종류별: {kinds}",
+           f"- DSR 시행 횟수 N = {n_trials:,} (전체 레인 누적, trial_ledger), 시행 간 SR 분산 = {var_txt}"]
+-    pan = _load("mh_status.json").get("panel") or {}
++    pan = _load("mh_status_%s.json" % C.LANE).get("panel") or {}    # lane file only: the
++    # unsuffixed mh_status.json is whichever lane ran last, so never fall back to it here
+     if pan:
+         L.append(f"- 패널: T={pan.get('T')} · N={pan.get('N')} · 현물 헤지 가능 {pan.get('spot_hedgeable', '-')}종 "
+                  f"(유니버스150 내 {pan.get('spot_hedgeable_univ150', '-')}종, 상장 후 {C.SPOT_HEDGE_LAG_DAYS}일 PIT) · "
+@@ -188,12 +205,14 @@
+             L.append(f"- 관련 리포트: `reports/{name}` ({title})")
+     md = "\n".join(L) + "\n"
+     os.makedirs(C.REPORT_DIR, exist_ok=True)
+-    with open(os.path.join(C.REPORT_DIR, "mh_latest.md.tmp"), "w") as f:
++    base = "mh_latest" if C.LANE == "4h" else "mh_latest_%s" % C.LANE
++    md_path = os.path.join(C.REPORT_DIR, base + ".md")
++    with open(md_path + ".tmp", "w") as f:
+         f.write(md)
+-    os.replace(os.path.join(C.REPORT_DIR, "mh_latest.md.tmp"), os.path.join(C.REPORT_DIR, "mh_latest.md"))
+-    js = {"ts": D.now(), "counts": cnt, "kinds": kinds, "n_trials": n_trials, "runs": runs,
+-          "promoted": prom, "elites": elites, "paper": ps, "novelty": nov}
+-    with open(os.path.join(C.REPORT_DIR, "mh_latest.json"), "w") as f:
++    os.replace(md_path + ".tmp", md_path)
++    js = {"ts": D.now(), "lane": C.LANE, "counts": cnt, "kinds": kinds, "n_trials": n_trials,
++          "runs": runs, "promoted": prom, "elites": elites, "paper": ps, "novelty": nov}
++    with open(os.path.join(C.REPORT_DIR, base + ".json"), "w") as f:
+         json.dump(js, f, indent=1, default=str)
+     return md
+ 
+--- a/src/mh/panel.py
++++ b/src/mh/panel.py
+@@ -579,7 +579,9 @@
+     try:
+         cache = os.path.getmtime(C.PANEL_CACHE)
+         sts = [os.path.join(C.STATE_DIR, "histfetch_status.json"), SPOT_META]
+-        if C.BAR_HOURS < 4.0:
++        if C.BAR_HOURS < 1.0:      # 5 m / 15 m lanes only: they read kline_5 / kline_15.  The 1 h
++            # lane reads kline_60, so a 5tf run (every 4 h since 2026-11-17) must NOT throw
++            # away its 5.4 GB panel cache and rebuild it inside the next round-robin slot.
+             sts.append(os.path.join(C.STATE_DIR, "histfetch_5tf_status.json"))
+         for st in sts:
+             if not os.path.exists(st) or os.path.getmtime(st) <= cache:
+--- a/src/mh/test_lanes.py
++++ b/src/mh/test_lanes.py
+@@ -165,6 +165,61 @@
+     shutil.rmtree(d, ignore_errors=True)
+ 
+ 
++def test_trial_stats_divides_by_summed_count():
++    """(a) 2026-11-17: the ledger sums are stage-1 sums, so the DSR variance must divide by
++    how many values were actually summed (``sr_n``).  Two ways to get it wrong, both pinned
++    here:
++
++    * ``SUM(n2)`` (the old rule) mixed populations: with a large stage-1 mean and a small
++      spread the quotient went negative, ``trial_stats`` returned None and the whole lane's
++      gate failed closed for good (gen 42 1h, gate_log 229-254).
++    * counting the migration seed row at all.  That row sums the ``sr_bar`` of fidelity-2 rows
++      - stage-2 SRs of the top ~35 % keys - so it belongs to a different population and is
++      stored with ``sr_n = 0`` (excluded from the variance, still counted in N).  On the real
++      4 h lane including it would lower the variance by 12 % (4.113e-04 vs 4.661e-04).
++
++    Rows below are the shape of the real lanes; the seed row is the shape of migrate().
++    """
++    d = tempfile.mkdtemp(prefix="mh_var_")
++    con = D.connect(os.path.join(d, "x.sqlite"))
++    rng = np.random.default_rng(7)
++    # stage 1: 200 keys per cycle with a small spread around a clearly positive mean SR
++    for gen in (1, 2):
++        srs = (0.100 + 0.010 * rng.standard_normal(200)).tolist()
++        D.ledger_add(con, C.LANE, gen, len(srs), 20, srs)      # only 20/200 reach fidelity 2
++    n, var = D.trial_stats(con, lane=C.LANE)
++    s, s2, n1, n2, nsum = con.execute(
++        "SELECT SUM(sum_sr), SUM(sum_sr2), SUM(n1), SUM(n2), SUM(sr_n) FROM trial_ledger WHERE lane=?",
++        (C.LANE,)).fetchone()
++    assert nsum == n1 == 400, (nsum, n1)                       # ledger_add records len(sr)
++    ref = (s2 / n1 - (s / n1) ** 2) * n1 / max(1, n1 - 1)
++    assert var is not None and var > 0, f"var must survive: {var}"
++    assert abs(var - ref) <= 1e-12 + 1e-6 * ref, (var, ref)
++    old = s2 / n2 - (s / n2) ** 2                      # the retired SUM(n2) rule, same rows
++    assert old < 0, f"n2 rule should be negative here (that was the bug): {old}"
++    assert n >= n1                                     # N still counts every evaluated key
++
++    # migration seed shape: n1 = every archived key, sums = stage-2 SRs, sr_n = 0 -> excluded
++    seed_n1, seed_n = 10_000, 500
++    con.execute("INSERT INTO trial_ledger (lane, gen, ts, n1, n2, n_trials, n_rows, sum_sr, "
++                "sum_sr2, sr_n) VALUES (?,?,?,?,?,?,?,?,?,?)",
++                (C.LANE, 0, 0, seed_n1, seed_n, seed_n1, seed_n1, seed_n * 0.05,
++                 seed_n * 0.05 ** 2, 0))
++    con.commit()
++    n2_, var2 = D.trial_stats(con, lane=C.LANE)
++    assert var2 is not None and abs(var2 - var) <= 1e-15, (var, var2)   # seed row ignored
++    nd, s, s2 = con.execute("SELECT SUM(COALESCE(sr_n,n1)), SUM(sum_sr), SUM(sum_sr2) "
++                            "FROM trial_ledger WHERE lane=? AND COALESCE(sr_n,n1) > 0",
++                            (C.LANE,)).fetchone()
++    assert nd == n1, (nd, n1)
++    ref2 = (s2 / nd - (s / nd) ** 2) * nd / max(1, nd - 1)
++    assert abs(var2 - ref2) <= 1e-12 + 1e-6 * ref2, (var2, ref2)
++    incl = (s2 + seed_n * 0.05 ** 2) / (nd + seed_n) - ((s + seed_n * 0.05) / (nd + seed_n)) ** 2
++    assert abs(incl - ref2) > 0.15 * ref2, f"including the seed row must bite: {incl} vs {ref2}"
++    con.close()
++    shutil.rmtree(d, ignore_errors=True)
++
++
+ def test_roundrobin_wheel_matches_weights():
+     """2026-11-16 21:00 재편: 15m/5m 는 GP 레인에서 빠지고 오버레이 job 이 wheel 에 들어온다."""
+     from mh import roundrobin as R
+--- a/src/test_evo_feed_parent.py
++++ b/src/test_evo_feed_parent.py
+@@ -5,6 +5,10 @@
+ history, so the combination-mutation path is exercised without touching anything
+ live.  A combo candidate is aged past the 24 h protection and given 24 trades so
+ the "feed candidate joins as combination parent" branch fires for real.
++
++The probe combo is **planted in the sandbox copy** (2026-11-17): the measured-panel
++shrink (400 -> 100, 2026-11-16 21:00) retired ``v133q_ow_vp_uc`` in the live ledger, so
++a test that required it to be live failed on a bookkeeping change, not on a code defect.
+ """
+ import json
+ import os
+@@ -18,6 +22,17 @@
+ SRC = "/opt/v133_evo/src"
+ LIVE = "/opt/v133_evo/db/arena.sqlite"
+ COMBO = sys.argv[1] if len(sys.argv) > 1 else "v133q_ow_vp_uc"
++COMBO_FAMILY = "v133_ext_src"
++# the seed shape the branch was originally proven on (past replica of the live row)
++COMBO_PARAMS = {"cool": 120, "flip": 0, "hold": 900, "max_spread": 30.0, "min_conf": 0.37,
++                "mode": "quorum", "scope": "majors", "sl": 70,
++                "sources": "ob_walls,vp,ult_cloud", "tp": 90, "trail": 1, "trail_give": 35}
++# feed_parent (evolve.py:1293-1313) considers every feed-aware candidate: FEED_FAMILIES plus
++# pair_arb, plus the context families that v133_bridge.register() installs at import time
++# (v133_hybrid / v133_swing / v133_swing_mtf).  All of them must be neutralised in the sandbox
++# or the probe is not deterministic.
++FEED_PARENT_FAMILIES = ("v133_ext", "v133_ext_src", "pair_arb",
++                        "v133_hybrid", "v133_swing", "v133_swing_mtf")
+ 
+ 
+ def setup():
+@@ -45,26 +60,35 @@
+ 
+ setup()
+ c = con()
+-row = c.execute("SELECT name, family, params, status FROM strategies WHERE name=?", (COMBO,)).fetchone()
+-if row is None:
+-    cands = [r["name"] for r in c.execute(
+-        "SELECT name FROM strategies WHERE family='v133_ext_src' AND note LIKE 'v133 combo seed%' LIMIT 5")]
+-    print("combo %s not found; seeds: %s" % (COMBO, cands))
+-    sys.exit(2)
+-print("combo:", row["name"], row["family"], row["status"], json.loads(row["params"])["sources"],
+-      json.loads(row["params"])["mode"])
+ created = time.strftime("%Y-%m-%d %H:%M:%S", time.gmtime(time.time() - 26 * 3600))
+-c.execute("UPDATE strategies SET created_at=? WHERE name=?", (created, COMBO))
++# plant the probe in the sandbox only (live ledger untouched): candidate, aged 26 h, whatever
++# the live panel did to this name — retired, re-parameterised or gone entirely
++c.execute(
++    "INSERT OR REPLACE INTO strategies(name, family, params, scope, generation, status, parent, "
++    "created_at, note) VALUES(?,?,?,?,?,?,?,?,?)",
++    (COMBO, COMBO_FAMILY, json.dumps(COMBO_PARAMS, sort_keys=True), "majors", 0, "candidate",
++     None, created, "v133 combo seed (test fixture)"))
+ # 픽스처 격리: 조합 부모 후보 조건(24 h 이상 + 20거래 이상)을 만족하는 *다른* 피드
+ # 후보가 있으면 그쪽이 부모로 뽑혀 이 테스트가 흔들린다(2026-11-15 확인: 500자식
+ # 사이클 이후 v133q2of_ltz_ow_kl_vp 가 더 높은 기대값으로 뽑힘). 샌드박스에서만
+ # 그런 후보를 퇴출 상태로 내려 조합 부모 선택을 결정적으로 만든다.
+-c.execute("UPDATE strategies SET status='retired' WHERE name<>? AND family='v133_ext_src' "
+-          "AND status='candidate' AND created_at <= ? AND name IN "
+-          "(SELECT strategy FROM trades GROUP BY strategy HAVING COUNT(*) >= ?)",
+-          (COMBO, created, 20))
++c.execute("UPDATE strategies SET status='retired' WHERE name<>? AND status='candidate' "
++          "AND family IN (%s) AND created_at <= ? AND name IN "
++          "(SELECT strategy FROM trades GROUP BY strategy HAVING COUNT(*) >= ?)"
++          % ",".join("?" * len(FEED_PARENT_FAMILIES)),
++          (COMBO,) + FEED_PARENT_FAMILIES + (created, 20))
++c.commit()
++row = c.execute("SELECT name, family, params, status FROM strategies WHERE name=?", (COMBO,)).fetchone()
++print("combo:", row["name"], row["family"], row["status"], json.loads(row["params"])["sources"],
++      json.loads(row["params"])["mode"])
++# the 26 h age was written with the INSERT above; keep the explicit UPDATE for the ordering
++c.execute("UPDATE strategies SET created_at=? WHERE name=?", (created, COMBO))
+ ts = int((time.time() - 3600) * 1000)
+ day = time.strftime("%Y-%m-%d", time.gmtime())
++# drop the probe's live trades: the retired/old copies carry a 72 h expectancy from the real
++# feed (v133q_ow_vp_uc finished at -5.77 bps over 251 trades), which would drag the probe below
++# whatever candidate competes with it.  Its own 26 trades below define the record instead.
++c.execute("DELETE FROM trades WHERE strategy=?", (COMBO,))
+ # mixed +/- so the aged candidate is NOT retired (t > -2) and not promoted (exp < 0)
+ for i in range(26):
+     net = 6.0 if i % 2 else -7.0
+--- /dev/null
++++ b/analysis/arena_retire_grossneg.py
+@@ -0,0 +1,143 @@
++"""Retire the arena books whose **pre-cost** (gross) edge is negative — 2026-11-17 09:00 Opus (e).
++
++Why by name and not by the shrink script: ``analysis/arena_panel_shrink.py --apply`` picks its
++targets from its own seat logic, so running it again would re-cut the panel the 21:00 round just
++set at 100 seats.  This script only touches the three candidates the 09:00 round agreed on, and
++writes a restore file in the format ``arena_panel_shrink.py --restore`` already reads.
++
++Criterion (fixed before looking at today's numbers):
++  * ``pair_arb`` and ``v133_ext_src`` are never touched — the pair book is the only one that can
++    still be settled before 12-15 and ext_src is the control arm.
++  ≫ a named book is retired when its 72 h gross is negative.  The 09:00 pre-registered floor was
++    ``72h gross<0 · n>=300``; ``revert_z_d_g8_4`` has only 228 trades in its whole life and is
++    retired by the same explicit list, with that exception recorded in the report.
++
++  python analysis/arena_retire_grossneg.py                  # dry run (prints the table)
++  python analysis/arena_retire_grossneg.py --apply          # retire + keep the restore JSON
++  python analysis/arena_retire_grossneg.py --restore reports/arena_retire_grossneg_20261117.json
++
++No service restart: the arena reloads its strategy list every 60 s and flattens what left.
++"""
++import argparse
++import json
++import os
++import sqlite3
++import sys
++import time
++
++sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "src"))
++import config  # noqa: E402  (paths)
++
++DB = os.path.join(config.BASE, "db", "arena.sqlite")
++TARGETS = ("disc_feedult_posrang_t20", "swing_mtf_a_g18_17", "revert_z_d_g8_4")
++PROTECTED_FAMILIES = ("pair_arb", "v133_ext_src")
++WINDOW_H = 72
++MIN_TRADES = 300          # pre-registered floor for the family test (see docstring)
++OUT = os.path.join(config.BASE, "reports", "arena_retire_grossneg_%s.json" % time.strftime("%Y%m%d"))
++
++
++def stats(con, name, since_ms=None):
++    q = ("SELECT COUNT(*), AVG(gross_bps), AVG(net_bps), MIN(ts_close), MAX(ts_close) "
++         "FROM trades WHERE strategy=?")
++    args = [name]
++    if since_ms is not None:
++        q += " AND ts_close > ?"
++        args.append(since_ms)
++    n, g, net, t0, t1 = con.execute(q, args).fetchone()
++    return {"trades": int(n or 0), "gross_bps": None if g is None else round(float(g), 2),
++            "net_bps": None if net is None else round(float(net), 2),
++            "from": None if t0 is None else time.strftime("%Y-%m-%d %H:%M", time.gmtime(t0 / 1000)),
++            "to": None if t1 is None else time.strftime("%Y-%m-%d %H:%M", time.gmtime(t1 / 1000))}
++
++
++def main():
++    ap = argparse.ArgumentParser()
++    ap.add_argument("--apply", action="store_true")
++    ap.add_argument("--restore", default=None)
++    ap.add_argument("--out", default=None)
++    ap.add_argument("--names", default=",".join(TARGETS))
++    a = ap.parse_args()
++    con = sqlite3.connect(DB, timeout=60)
++    con.row_factory = sqlite3.Row
++    out_path = a.out or OUT
++
++    if a.restore:
++        rep = json.load(open(a.restore))
++        prev = {p["name"]: p for p in rep.get("prev", [])}
++        for n in rep["retired"]:
++            p = prev.get(n, {})
++            con.execute("UPDATE strategies SET status=?, note=? WHERE name=?",
++                        (p.get("status", "candidate"), p.get("note"), n))
++        con.commit()
++        con.execute("INSERT INTO events (ts, kind, who, msg) VALUES (?,?,?,?)",
++                    (int(time.time() * 1000), "restore", "system",
++                     "arena_retire_grossneg: restored %d books (%s)" % (len(rep["retired"]), a.restore)))
++        con.commit()
++        print("restored", len(rep["retired"]), "books from", a.restore)
++        return
++
++    since = int((time.time() - WINDOW_H * 3600) * 1000)
++    report = {"ts": int(time.time()),
++              "reason": "gross<0 retire (2026-11-17 09:00 Opus item e) — measured panel 100 seats kept",
++              "criteria": {"window_h": WINDOW_H, "min_trades": MIN_TRADES,
++                           "protected_families": list(PROTECTED_FAMILIES),
++                           "exception": "revert_z_d_g8_4 has <300 trades; retired by the explicit "
++                                        "09:00 list, not by the trade floor"},
++              "retired": [], "prev": [], "stats": {}, "warnings": [], "applied": bool(a.apply)}
++    for name in [x.strip() for x in a.names.split(",") if x.strip()]:
++        row = con.execute("SELECT name, family, status, note, params FROM strategies WHERE name=?",
++                          (name,)).fetchone()
++        if row is None:
++            report["warnings"].append("%s: not in the ledger, skipped" % name)
++            continue
++        if row["family"] in PROTECTED_FAMILIES:
++            report["warnings"].append("%s: family %s is protected, skipped" % (name, row["family"]))
++            continue
++        if row["status"] not in ("active", "candidate"):
++            report["warnings"].append("%s: status %s, not live, skipped" % (name, row["status"]))
++            continue
++        s72 = stats(con, name, since)
++        allx = stats(con, name)
++        report["stats"][name] = {"window": s72, "lifetime": allx, "family": row["family"]}
++        if not s72["trades"] or s72["gross_bps"] is None or s72["gross_bps"] >= 0:
++            report["warnings"].append("%s: 72h gross %s is not negative, skipped — re-decide it"
++                                      % (name, s72["gross_bps"]))
++            continue
++        if s72["trades"] < MIN_TRADES:
++            report["warnings"].append("%s: 72h n=%d < %d (explicit-list exception)"
++                                      % (name, s72["trades"], MIN_TRADES))
++        report["retired"].append(name)
++        report["prev"].append({"name": name, "status": row["status"], "note": row["note"]})
++        print("%-26s %-14s n=%-4d gross %+6.2f net %+6.2f (lifetime n=%d gross %s)"
++              % (name, row["family"], s72["trades"], s72["gross_bps"], s72["net_bps"],
++                 allx["trades"], allx["gross_bps"]))
++
++    for w in report["warnings"]:
++        print("WARN", w)
++    if not report["retired"]:
++        print("nothing to retire")
++        return
++    if a.apply:
++        stamp = time.strftime("%Y-%m-%d %H:%M")
++        for name in report["retired"]:
++            s = report["stats"][name]["window"]
++            con.execute("UPDATE strategies SET status='retired', note=? WHERE name=?",
++                        ("gross<0 retire %s: %dh gross %+.2f / net %+.2f over %d trades (Opus 09:00 e)"
++                         % (stamp, WINDOW_H, s["gross_bps"], s["net_bps"], s["trades"]), name))
++        con.execute("INSERT INTO events (ts, kind, who, msg) VALUES (?,?,?,?)",
++                    (int(time.time() * 1000), "retire", "system",
++                     "arena_retire_grossneg: retired %d gross-negative books (%s); pair_arb and "
++                     "v133_ext_src untouched; no restart" % (len(report["retired"]),
++                                                             ", ".join(report["retired"]))))
++        con.commit()
++        print("applied; arena reloads within 60 s (no restart)")
++    os.makedirs(os.path.dirname(out_path), exist_ok=True)
++    if a.apply:                       # the restore file is written only when the status changes
++        json.dump(report, open(out_path, "w"), indent=1)
++        print("->", out_path)
++    else:
++        print("dry run: statuses unchanged, no restore file written")
++
++
++if __name__ == "__main__":
++    main()
+--- /dev/null
++++ b/analysis/demote_dsr_bug_20261117.py
+@@ -0,0 +1,96 @@
++"""Demote the two gen 42 (2026-11-17 04:57) 1 h promotions to ``demoted_dsr_bug``.
++
++Why: ``evolve.py`` accumulated ``sum_sr``/``sum_sr2`` over the stage-1 population (n1) but
++``db.trial_stats`` divided them by ``SUM(n2)``.  On the 1 h lane that made the variance
++negative (mu = 1,629.284/19,359, s2 = 302.447), so ``trial_stats`` returned None, ``validate.gate``
++failed closed and the gate was dead for every lane after gen 43 (gate_log 229-254).  gen 42
++promoted on a decayed variance (3.105e-05), so its two promotions have no evidence behind them:
++with the corrected dispersion (1 h var 7.93e-03) and N = 227,928 their DSR is 0.000000, and
++their locked holdout is 121 days at t 0.19 / 0.27.
++
++The status change is a *bookkeeping* correction of a broken trial count, not a re-tuning: the
++DSR threshold (0.95) and every other gate condition stay as they are, ``gate_log`` records the
++act as ``stage='manual'`` (``dsr_v2`` left NULL - the stored 1.0 is the broken number and is kept
++in ``detail``), and ``paper`` stays 1 so the forward record keeps running (evolve.py keeps
++``demoted_dsr_bug`` in the shadow-paper set, so the two books can still be re-judged).
++
++  python analysis/demote_dsr_bug_20261117.py            # dry run
++  python analysis/demote_dsr_bug_20261117.py --apply    # online backup + status + gate_log
++"""
++import argparse
++import json
++import os
++import sqlite3
++import sys
++import time
++
++sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "src"))
++import config  # noqa: E402  (paths)
++from mh import mhconfig as C  # noqa: E402  (holdout start, same rule version)
++
++DB = os.path.join(config.BASE, "db", "mh.sqlite")
++KEYS = ("6fca351a1aeb2fbc", "5ffee1b317943d9f")
++LANE = "1h"
++REASON = ("gen42 promoted on a broken trial count (db.trial_stats divided the stage-1 ledger "
++          "sums by SUM(n2) -> var_sr negative/decayed to 3.1e-05): with the corrected "
++          "dispersion and N 227,928 the DSR is 0.000000; holdout SR 0.330/0.463 = 121 d "
++          "t 0.19/0.27")
++
++
++def main():
++    ap = argparse.ArgumentParser()
++    ap.add_argument("--apply", action="store_true")
++    ap.add_argument("--db", default=DB)
++    a = ap.parse_args()
++    con = sqlite3.connect(a.db, timeout=60)
++    con.row_factory = sqlite3.Row
++    rows = [dict(r) for r in con.execute(
++        "SELECT key, lane, island, kind, status, paper, paper_since, dsr, ho_sr, sr_bar, fitness "
++        "FROM genomes WHERE key IN (%s)" % ",".join("?" * len(KEYS)), KEYS)]
++    for r in rows:
++        print("%-18s lane=%-3s island=%-6s kind=%-5s status=%-9s paper=%s dsr=%.4f ho_sr=%.3f"
++              % (r["key"], r["lane"], r["island"], r["kind"], r["status"], r["paper"],
++                 r["dsr"] or 0.0, r["ho_sr"] or 0.0))
++    todo = [r for r in rows if r["status"] == "promoted" and r["lane"] == LANE]
++    missing = [k for k in KEYS if k not in {r["key"] for r in rows}]
++    if missing:
++        print("missing keys:", missing)
++    if not todo:
++        print("nothing to demote (already demoted?)")
++        return
++    if not a.apply:
++        print("dry run: %d key(s) would be demoted" % len(todo))
++        return
++    con.close()
++    # the DB is in WAL mode: a plain file copy can miss committed pages, so take an online backup
++    bak = a.db + ".bak_demote_%s" % time.strftime("%Y%m%d_%H%M%S")
++    src = sqlite3.connect(a.db, timeout=60)
++    dst = sqlite3.connect(bak)
++    src.backup(dst)
++    dst.close()
++    src.close()
++    print("backup ->", bak)
++    con = sqlite3.connect(a.db, timeout=60)
++    con.row_factory = sqlite3.Row
++    ts = int(time.time())                      # gate_log.ts is seconds (db.now())
++    for r in todo:
++        con.execute("UPDATE genomes SET status='demoted_dsr_bug', paper=1 WHERE key=?", (r["key"],))
++        con.execute(
++            "INSERT INTO gate_log (key, ts, stage, verdict, v1_pass, v2_pass, n_trials_v2, dsr_v2, "
++            "null_p, ho_sr, ho_ret, pos_folds, btc_corr, prev_status, new_status, "
++            "holdout_start_ms, detail) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
++            (r["key"], ts, "manual", "demoted_dsr_bug", None, 0, None, None, None, r["ho_sr"],
++             None, None, None, "promoted", "demoted_dsr_bug", C.HOLDOUT_START_MS,
++             json.dumps({"reason": REASON, "rule": "v2_nall_var2",
++                         "by": "pickle 2026-11-17 fix batch (d->a->b->c->e)", "lane": LANE,
++                         "stored_dsr_broken": r["dsr"], "corrected_dsr": 0.0,
++                         "paper_kept": True, "shadow_tracking": "evolve.py top: status IN "
++                         "('promoted','demoted_dsr_bug')"}, sort_keys=True)))
++    con.commit()
++    left = con.execute("SELECT COUNT(*) FROM genomes WHERE status='promoted'").fetchone()[0]
++    print("demoted %d; promoted left in the whole ledger: %d" % (len(todo), left))
++    con.close()
++
++
++if __name__ == "__main__":
++    main()
+--- /dev/null
++++ b/analysis/ledger_sr_n_seed_20261117.py
+@@ -0,0 +1,84 @@
++"""One-time seed-row correction for ``trial_ledger.sr_n`` (2026-11-17, Opus review C1 + M9).
++
++``db.migrate()`` seeds one row per lane from the archive it found:
++
++    n1 = COUNT(*) of every fidelity-1/2 key,  sum_sr = SUM(sr_bar) over fidelity-2 rows only
++
++Two things are wrong with that row once it sits next to ``ledger_add`` rows: the sums cover only
++``n2`` values, and those values are **stage-2** SRs (the top ~35 % of keys), not the stage-1 SRs
++every later row holds.  Counting it in either way moves the lane variance: on the real 4 h lane
++sr_n = n1 gives 7.95e-04, sr_n = n2 gives 4.11e-04, and leaving the row out gives 4.66e-04 — so
++the row is stored with ``sr_n = 0`` and ``trial_stats`` skips it (N still counts its trials, so
++this only makes the gate stricter).
++
++The seed row is always the lane's **oldest** generation (migrate() wrote it at max(gen) before
++any later cycle).  It is zeroed only when the arithmetic fingerprint agrees: the row's
++``sum_sr/n2`` must sit within +/-40 % of the median ``sum_sr/n1`` of the lane's other rows — i.e.
++it must at least look like the same population.  Rows that fail the test keep ``sr_n = n1`` and
++are reported.
++
++Uses raw sqlite3 (never ``mh.db.connect``) so ``migrate()`` cannot fill ``sr_n`` first; the
++script overwrites with UPDATE anyway, so running it after the new code is safe too.
++
++  python analysis/ledger_sr_n_seed_20261117.py            # dry run (prints the table)
++  python analysis/ledger_sr_n_seed_20261117.py --apply
++"""
++import argparse
++import os
++import sqlite3
++import sys
++
++sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "src"))
++import config  # noqa: E402
++
++DB = os.path.join(config.BASE, "db", "mh.sqlite")
++BAND = 0.40
++
++
++def main():
++    ap = argparse.ArgumentParser()
++    ap.add_argument("--apply", action="store_true")
++    ap.add_argument("--db", default=DB)
++    a = ap.parse_args()
++    con = sqlite3.connect(a.db, timeout=60)
++    cols = {r[1] for r in con.execute("PRAGMA table_info(trial_ledger)")}
++    if "sr_n" not in cols:
++        print("column sr_n absent ->", "adding" if a.apply else "would add")
++        if a.apply:
++            con.execute("ALTER TABLE trial_ledger ADD COLUMN sr_n INTEGER")
++            con.commit()
++    rows = [dict(zip(("lane", "gen", "n1", "n2", "sum_sr", "sr_n"), r)) for r in con.execute(
++        "SELECT lane, gen, n1, n2, sum_sr, %s FROM trial_ledger ORDER BY lane, gen"
++        % ("sr_n" if "sr_n" in cols else "NULL"))]
++    plans = []
++    for lane in sorted({r["lane"] for r in rows}):
++        lane_rows = [r for r in rows if r["lane"] == lane]
++        seed = lane_rows[0]
++        others = [r["sum_sr"] / r["n1"] for r in lane_rows[1:] if r["n1"]]
++        mu_n2 = seed["sum_sr"] / seed["n2"] if seed["n2"] else None
++        if len(others) >= 3:
++            others.sort()
++            med = others[len(others) // 2]
++            ok = mu_n2 is not None and med and abs(mu_n2 - med) <= BAND * abs(med)
++        else:
++            med, ok = None, False
++        plans.append((lane, seed, med, mu_n2, ok))
++        print("%-4s seed gen=%-4d n1=%-7d n2=%-7d sum_sr/n2=%-8s lane median sum_sr/n1=%-8s -> sr_n=%s"
++              % (lane, seed["gen"], seed["n1"], seed["n2"],
++                 ("%+.5f" % mu_n2) if mu_n2 is not None else "-",
++                 ("%+.5f" % med) if med is not None else "n/a",
++                 "0 (seed row: stage-2 SRs, excluded)" if ok else "n1 (looks like a normal cycle)"))
++    if not a.apply:
++        print("dry run: %d lane(s) checked" % len(plans))
++        return
++    for lane, seed, _med, _mu, ok in plans:
++        con.execute("UPDATE trial_ledger SET sr_n=? WHERE lane=? AND gen=?",
++                    (0 if ok else int(seed["n1"]), lane, seed["gen"]))
++    con.execute("UPDATE trial_ledger SET sr_n=n1 WHERE sr_n IS NULL")
++    con.commit()
++    print("applied")
++    con.close()
++
++
++if __name__ == "__main__":
++    main()
+--- /dev/null
++++ b/units/v133-evo-mh-paper@.service
+@@ -0,0 +1,18 @@
++[Unit]
++Description=V133 EVO mh - forward paper tracking, %i lane (stateless, DB-persisted, paper only)
++Documentation=file:///opt/v133_evo/reports/opus_debate_latest.md
++
++[Service]
++Type=oneshot
++WorkingDirectory=/opt/v133_evo/src
++Environment=PYTHONUNBUFFERED=1
++Environment=TZ=Asia/Seoul
++Environment=MH_TF=%i
++# per-instance extra flags; empty here, the 1 h instance sets --skip-refresh in its drop-in
++Environment=MH_PAPER_ARGS=
++ExecStart=/opt/v133_evo/venv/bin/python -W ignore -m mh.paper $MH_PAPER_ARGS
++Nice=5
++MemoryMax=8G
++TimeoutStartSec=1200
++StandardOutput=append:/opt/v133_evo/logs/mh_paper.out
++StandardError=append:/opt/v133_evo/logs/mh_paper.err
+--- /dev/null
++++ b/units/v133-evo-mh-paper-4h.timer
+@@ -0,0 +1,11 @@
++[Unit]
++Description=V133 EVO mh paper - 4 h lane, 67 min after each 4 h UTC bar end (KST 02,06,10,14,18,22:07)
++
++[Timer]
++OnCalendar=*-*-* 02,06,10,14,18,22:07:00 Asia/Seoul
++Persistent=true
++AccuracySec=1m
++Unit=v133-evo-mh-paper@4h.service
++
++[Install]
++WantedBy=timers.target
+--- /dev/null
++++ b/units/v133-evo-mh-paper-1h.timer
+@@ -0,0 +1,14 @@
++[Unit]
++Description=V133 EVO mh paper - 1 h lane, 12 min after the 4 h refresh (KST 02,06,10,14,18,22:12)
++
++[Timer]
++# kline_60 is only refreshed by the 4 h paper run (:07) and the daily histfetch (04:50), so this
++# instance runs with --skip-refresh right after each :07 refresh and books every 1 h bar that
++# closed since the previous run (paper.py walks all unrecorded bars, so nothing is skipped).
++OnCalendar=*-*-* 02,06,10,14,18,22:12:00 Asia/Seoul
++Persistent=true
++AccuracySec=1m
++Unit=v133-evo-mh-paper@1h.service
++
++[Install]
++WantedBy=timers.target
+--- /dev/null
++++ b/units/v133-evo-mh-paper@1h.service.d/args.conf
+@@ -0,0 +1,4 @@
++# 1 h lane runs 5 min after the 4 h instance (:07), so it reuses the 4 h refresh
++# (180 symbols x kline_60/funding/premium/oi) instead of re-fetching the same files.
++[Service]
++Environment=MH_PAPER_ARGS=--skip-refresh
+--- /dev/null
++++ b/units/v133-evo-mh-histfetch-5tf.service
+@@ -0,0 +1,24 @@
++[Unit]
++Description=V133 EVO mh - 5 m / 15 m native kline refresh (kline_5, kline_15; 516 crypto perps, public klines only)
++Documentation=file:///opt/v133_evo/reports/5tf_stage1_report.md
++After=network-online.target
++Wants=network-online.target
++
++[Service]
++Type=oneshot
++WorkingDirectory=/opt/v133_evo/src
++Environment=PYTHONUNBUFFERED=1
++Environment=TZ=Asia/Seoul
++# --kinds none: this unit only touches the sub-hourly dirs; the daily histfetch.service keeps its
++#   own footprint and its own status file (state/histfetch_status.json is never rewritten here -
++#   with --intervals set, histfetch writes state/histfetch_5tf_status.json instead).
++# --intervals 5,15: dirs kline_5/ kline_15/, same 516-symbol crypto scope as the 11-16 backfill.
++# --no-refresh: reuse the 04:50 instruments.parquet (no 821 metadata GETs), and with it the
++#   same symbol list the 5-TF backfill used.
++ExecStart=/opt/v133_evo/venv/bin/python -m mh.histfetch --kinds none --intervals 5,15 --all-crypto --no-refresh --workers 8
++Nice=15
++CPUWeight=50
++MemoryMax=6G
++TimeoutStartSec=3600
++StandardOutput=append:/opt/v133_evo/logs/histfetch_5tf.out
++StandardError=append:/opt/v133_evo/logs/histfetch_5tf.err
+--- /dev/null
++++ b/units/v133-evo-mh-histfetch-5tf.timer
+@@ -0,0 +1,11 @@
++[Unit]
++Description=V133 EVO mh - 5 m / 15 m kline refresh every 4 h at :20 KST (off the :07/:12 paper, :40 beta, :50 null-bench slots)
++
++[Timer]
++OnCalendar=*-*-* 01,05,09,13,17,21:20:00 Asia/Seoul
++Persistent=true
++AccuracySec=1m
++Unit=v133-evo-mh-histfetch-5tf.service
++
++[Install]
++WantedBy=timers.target

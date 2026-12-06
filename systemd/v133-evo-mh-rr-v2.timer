@@ -1,0 +1,11 @@
+[Unit]
+Description=V133 EVO mh TERMS_V2 round-robin every 30 min at :40 KST (V1 keeps :10 — alternating slots)
+
+[Timer]
+OnCalendar=*-*-* *:40:00 Asia/Seoul
+AccuracySec=30s
+Persistent=false
+Unit=v133-evo-mh-rr-v2.service
+
+[Install]
+WantedBy=timers.target

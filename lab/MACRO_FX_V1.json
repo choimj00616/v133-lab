@@ -1,0 +1,77 @@
+{
+ "spec": "MACRO_FX_V1",
+ "market": "fx",
+ "written": "2026-12-05",
+ "rule": "lab/MACRO.md section 2 (written before any FX performance was computed)",
+ "universe": {
+  "assets": [
+   "EUR",
+   "JPY",
+   "GBP",
+   "CHF",
+   "CAD",
+   "AUD",
+   "NZD",
+   "SEK",
+   "NOK"
+  ],
+  "start": "1999-01-04",
+  "min_quotes": 5,
+  "min_history": 252,
+  "note": "USD against the other nine G10 currencies; the list is the standard G10 set, fixed ex ante, no delisting"
+ },
+ "sleeves": [
+  {
+   "name": "carry",
+   "kind": "xs_aux",
+   "aux": "carry",
+   "k": 3,
+   "ref": "Lustig, Roussanov, Verdelhan 2011"
+  },
+  {
+   "name": "trend_12m",
+   "kind": "ts_return",
+   "window": 252,
+   "ref": "Moskowitz, Ooi, Pedersen 2012"
+  },
+  {
+   "name": "xsmom_3m",
+   "kind": "xs_return",
+   "window": 63,
+   "k": 3,
+   "ref": "Menkhoff, Sarno, Schmeling, Schrimpf 2012"
+  }
+ ],
+ "rebalance": 21,
+ "lag": 1,
+ "combine": {
+  "vol_window": 126,
+  "min_obs": 63,
+  "target_annual_vol": 0.1,
+  "max_scale": 5.0,
+  "max_gross": 6.0
+ },
+ "cost_bps_one_way": 2.0,
+ "stress_cost_mult": 2.0,
+ "K_prior": 0,
+ "pass": {
+  "alpha": 0.05,
+  "t_floor": 2.5,
+  "min_positive_year_share": 0.6,
+  "min_year_days": 60
+ },
+ "stages": {
+  "prelim": {
+   "window": "validation",
+   "stat_days": [
+    "2007-01-01",
+    "2014-12-31"
+   ],
+   "meaning": "preliminary check on 8 years (one validation read)"
+  },
+  "confirm": {
+   "window": "sealed",
+   "meaning": "the judgment: 2015-01-01..2026-11-30, one sealed read, owner approval required"
+  }
+ }
+}

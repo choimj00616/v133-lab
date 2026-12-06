@@ -1,0 +1,13 @@
+[Unit]
+Description=V133 EVO mh - flow_60 archive aggregate at 11:25 and 19:25 KST (off the :07/:12 paper, :10/:40 rr, :20 backfill, :50 null-bench slots)
+
+[Timer]
+OnCalendar=*-*-* 11,19:25:00 Asia/Seoul
+Persistent=true
+RandomizedDelaySec=300s
+FixedRandomDelay=true
+AccuracySec=1m
+Unit=v133-evo-mh-flowhist.service
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,51 @@
+{
+ "captured_at_kst": "2026-11-19 04:10:23",
+ "captured_at_utc": "2026-11-18T19:10:23Z",
+ "status": {
+  "ts": 1795029021948,
+  "pid": 386873,
+  "uptime_s": 308216.41790246964,
+  "strategies": 97,
+  "pair_strategies": 17,
+  "pair_entries_blocked": 9106,
+  "pair_min_edge_bps": 36.0,
+  "pair_last_edges_bps": [
+   131.7,
+   12.5,
+   24.1,
+   60.5,
+   32.5,
+   17.5,
+   26.5,
+   87.9
+  ],
+  "open_positions": 125,
+  "open_pair_legs": 34,
+  "trades_total": 223387,
+  "trades_today": 11614,
+  "avg_net_bps": -6.83778353241616,
+  "meta_filter": true,
+  "last_snapshot_ts": 1795029021479,
+  "lag_s": 0.469926513671875,
+  "tick_avg_ms": 436.25,
+  "tick_max_ms": 5436.92,
+  "ticks": 138205,
+  "stale_pos_sec": 180.0,
+  "stale_closed": 935,
+  "stale_pairs": 0,
+  "strategy_errors": 0,
+  "tick_path": "vec",
+  "vec_groups": 13,
+  "vec_strategies": 80,
+  "scalar_strategies": 0,
+  "vec_ticks": 138205,
+  "scalar_ticks": 0,
+  "strategy_error_top": []
+ },
+ "db": {
+  "trades_rows": 363597,
+  "retired_rows": 4403,
+  "pair_symbol_rows": 11846
+ },
+ "service": "MainPID=386873\nNRestarts=0\nExecMainStartTimestamp=Sun 2026-11-15 14:33:25 KST"
+}

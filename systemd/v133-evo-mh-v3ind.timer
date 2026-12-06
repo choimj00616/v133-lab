@@ -1,0 +1,12 @@
+[Unit]
+Description=V133 EVO mh V3 lane - 1h GP cycle twice a day at 02:30 and 14:30 KST (off the :10/:40 rr and :07/:12 paper slots)
+
+[Timer]
+OnCalendar=*-*-* 02:30:00 Asia/Seoul
+OnCalendar=*-*-* 14:30:00 Asia/Seoul
+AccuracySec=60s
+Persistent=false
+Unit=v133-evo-mh-v3ind.service
+
+[Install]
+WantedBy=timers.target

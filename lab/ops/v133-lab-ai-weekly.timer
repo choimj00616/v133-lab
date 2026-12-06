@@ -1,0 +1,10 @@
+[Unit]
+Description=v133 lab AI weekly: post-mortem, literature scout, ingredient proposals, performance PDF (Mon 09:23 KST)
+
+[Timer]
+OnCalendar=Mon *-*-* 09:23:00 Asia/Seoul
+Persistent=true
+Unit=v133-lab-ai@weekly.service
+
+[Install]
+WantedBy=timers.target

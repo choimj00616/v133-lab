@@ -1,0 +1,13 @@
+[Unit]
+Description=V133 EVO mh - kline_60 refresh every 4 h at :02 KST (24/7 kline tail for the 4h/1h lanes; off the :07/:12 paper, :10/:40 rr, :20 5tf, :50 null-bench slots)
+
+[Timer]
+OnCalendar=*-*-* 02,06,10,14,18,22:02:00 Asia/Seoul
+Persistent=true
+RandomizedDelaySec=30s
+FixedRandomDelay=true
+AccuracySec=1m
+Unit=v133-evo-mh-kline-refresh.service
+
+[Install]
+WantedBy=timers.target

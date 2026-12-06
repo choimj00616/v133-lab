@@ -1,0 +1,15 @@
+[Unit]
+Description=V133 lab watchdog (health/integrity checks, alerts to comms board)
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/v133_lab/repo
+Environment=LAB_DATA_DIR=/opt/v133_lab/lab_data
+Environment=LAB_CRYPTO_DATA_DIR=/opt/v133_lab/lab_data_crypto
+Environment=LAB_BACKUP_DIR=/opt/v133_lab/backups
+Environment=PYTHONPATH=/opt/v133_lab/repo
+ExecStart=/opt/v133_lab/venv/bin/python -m lab.ops.watchdog
+Nice=5
+TimeoutStartSec=600
+StandardOutput=append:/opt/v133_lab/logs/watchdog.log
+StandardError=append:/opt/v133_lab/logs/watchdog.log

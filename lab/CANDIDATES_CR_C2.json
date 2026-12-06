@@ -1,0 +1,98 @@
+{
+ "list": "CR_C2",
+ "market": "crypto",
+ "rule": "C1 (lab/CANDIDATES.md section 1, amended section 6)",
+ "anchor": "2021-01-01T00:00",
+ "anchor_note": "first row of the runs' selection files; decision and universe-refresh rows are counted from it",
+ "condense": {
+  "created": "2026-11-28T18:37:12+0900",
+  "runs": [
+   {
+    "run": "G3W_crypto_wide_20261128",
+    "n_candidates": 427401,
+    "cut_gen": 1073,
+    "n_eligible_top": 200,
+    "n_clusters_top200": 42,
+    "snapshot_id": "49dfde5c22e363c46b150c41e5fb171e61404698625c50633e9a4e078b7c326d"
+   },
+   {
+    "run": "G3_crypto_20261128",
+    "n_candidates": 665844,
+    "cut_gen": 1684,
+    "n_eligible_top": 200,
+    "n_clusters_top200": 87,
+    "snapshot_id": "49dfde5c22e363c46b150c41e5fb171e61404698625c50633e9a4e078b7c326d"
+   }
+  ],
+  "dropped_duplicates": 0
+ },
+ "entries": [
+  {
+   "id": "CR_C2-01",
+   "name": "G3W_crypto_wide_20261128 head",
+   "kind": "gp",
+   "key": "max(max(f:c_rho_180,m4(mul(f:c_beta_540,f:c_range_6))),max(mul(f:c_amihud_180,f:c_beta_180),m4(mul(f:c_max_6,f:c_ivol_180))))|rb42|q0.1|ls",
+   "universe": "crypto_top100",
+   "source_run": "G3W_crypto_wide_20261128",
+   "gate_t": 5.081369,
+   "gate_sr_x2": 3.340425,
+   "gate_days": [
+    "2024-05-01",
+    "2025-06-30"
+   ],
+   "cluster_size_top200": 4
+  },
+  {
+   "id": "CR_C2-02",
+   "name": "G3W_crypto_wide_20261128 head",
+   "kind": "gp",
+   "key": "max(f:c_rho_180,max(mul(m4(f:c_beta_540),neg(f:c_age)),clo(sub(f:c_max_42,f:c_fund_chg_w_m3),sub(f:c_max_42,f:c_vol_180))))|rb42|q0.2|ls",
+   "universe": "crypto_top100",
+   "source_run": "G3W_crypto_wide_20261128",
+   "gate_t": 4.830281,
+   "gate_sr_x2": 3.003815,
+   "gate_days": [
+    "2024-05-01",
+    "2025-06-30"
+   ],
+   "cluster_size_top200": 42
+  },
+  {
+   "id": "CR_C2-03",
+   "name": "G3_crypto_20261128 head",
+   "kind": "gp",
+   "key": "clo(f:c_mom_126_0,f:c_rho_180)|rb42|q0.3|ls",
+   "universe": "crypto_top50",
+   "source_run": "G3_crypto_20261128",
+   "gate_t": 4.191532,
+   "gate_sr_x2": 2.55069,
+   "gate_days": [
+    "2024-05-01",
+    "2025-06-30"
+   ],
+   "cluster_size_top200": 52
+  },
+  {
+   "id": "CR_C2-04",
+   "name": "G3_crypto_20261128 head",
+   "kind": "gp",
+   "key": "m2(d1(chi(clo(f:c_amihud_180,f:c_mom_180_42),f:c_mom_126_0)))|rb42|q0.3|ls",
+   "universe": "crypto_top50",
+   "source_run": "G3_crypto_20261128",
+   "gate_t": 4.063919,
+   "gate_sr_x2": 2.855524,
+   "gate_days": [
+    "2024-05-01",
+    "2025-06-30"
+   ],
+   "cluster_size_top200": 1
+  }
+ ],
+ "K_prior_lists": {
+  "lists": [
+   "CR_C1 (4 entries; its reference read 3 crashed unclosed, no statistic produced; the list can never run again)"
+  ],
+  "K": 4
+ },
+ "note": "Same entries as CR_C1 (unchanged keys and gate statistics); new list because the evaluator changed (per-entry wipe-out handling, lab/CANDIDATES.md section 7). Entries count again: K_total = 4 + 4."
+}

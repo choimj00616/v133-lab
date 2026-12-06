@@ -1,0 +1,13 @@
+[Unit]
+Description=V133 EVO mh history backfill daily 04:50 KST
+
+[Timer]
+OnCalendar=*-*-* 04:50:00 Asia/Seoul
+Persistent=true
+RandomizedDelaySec=600s
+FixedRandomDelay=true
+AccuracySec=1m
+Unit=v133-evo-mh-histfetch.service
+
+[Install]
+WantedBy=timers.target

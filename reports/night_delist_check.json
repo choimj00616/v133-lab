@@ -1,0 +1,34 @@
+{
+ "1d": {
+  "bars": 2144,
+  "univ_cells": 245945,
+  "xret_nan_next_bar": 0,
+  "share_next": 0.0,
+  "xret_nan_prev_bar": 0,
+  "nan_share_all": 0.0
+ },
+ "4h": {
+  "bars": 12869,
+  "univ_cells": 1474172,
+  "xret_nan_next_bar": 0,
+  "share_next": 0.0,
+  "xret_nan_prev_bar": 0,
+  "nan_share_all": 0.0
+ },
+ "1h": {
+  "bars": 51479,
+  "univ_cells": 5992231,
+  "xret_nan_next_bar": 73,
+  "share_next": 1.2182440897221753e-05,
+  "xret_nan_prev_bar": 0,
+  "nan_share_all": 0.0
+ },
+ "5m": {
+  "bars": 214559,
+  "univ_cells": 12786656,
+  "xret_nan_next_bar": 0,
+  "share_next": 0.0,
+  "xret_nan_prev_bar": 0,
+  "nan_share_all": 0.0
+ }
+}

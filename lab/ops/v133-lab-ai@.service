@@ -1,0 +1,14 @@
+[Unit]
+Description=v133 lab AI assistant job %i (advisory: docs + board only; no engine/ledger changes)
+
+[Service]
+Type=oneshot
+Environment=PYTHONPATH=/opt/v133_lab/repo
+Environment=HOME=/root
+Environment=TZ=Asia/Seoul
+Nice=10
+MemoryMax=3G
+TimeoutStartSec=3600
+ExecStart=/opt/v133_lab/venv/bin/python -m lab.ai.run %i
+StandardOutput=append:/opt/v133_lab/logs/ai_%i.log
+StandardError=append:/opt/v133_lab/logs/ai_%i.log

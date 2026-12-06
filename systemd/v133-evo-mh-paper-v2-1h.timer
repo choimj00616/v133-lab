@@ -1,0 +1,13 @@
+[Unit]
+Description=V133 EVO mh paper V2 - 1 h lane at :22 KST (5 min after the V2 4 h instance, paper only)
+
+[Timer]
+OnCalendar=*-*-* 02,06,10,14,18,22:22:00 Asia/Seoul
+Persistent=true
+RandomizedDelaySec=45s
+FixedRandomDelay=true
+AccuracySec=1m
+Unit=v133-evo-mh-paper-v2@1h.service
+
+[Install]
+WantedBy=timers.target

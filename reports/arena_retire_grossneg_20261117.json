@@ -1,0 +1,92 @@
+{
+ "ts": 1794885358,
+ "reason": "gross<0 retire (2026-11-17 09:00 Opus item e) \u2014 measured panel 100 seats kept",
+ "criteria": {
+  "window_h": 72,
+  "min_trades": 300,
+  "protected_families": [
+   "pair_arb",
+   "v133_ext_src"
+  ],
+  "exception": "revert_z_d_g8_4 has <300 trades; retired by the explicit 09:00 list, not by the trade floor"
+ },
+ "retired": [
+  "disc_feedult_posrang_t20",
+  "swing_mtf_a_g18_17",
+  "revert_z_d_g8_4"
+ ],
+ "prev": [
+  {
+   "name": "disc_feedult_posrang_t20",
+   "status": "candidate",
+   "note": "discover gen21 OOS +118.10 bps t2.05 (n=38) | sim +30.79 bps t2.12 n=96 sl10%"
+  },
+  {
+   "name": "swing_mtf_a_g18_17",
+   "status": "candidate",
+   "note": "mutated gen18 replay exp -4.76 bps"
+  },
+  {
+   "name": "revert_z_d_g8_4",
+   "status": "candidate",
+   "note": "mutated gen8 replay exp -7.87 bps"
+  }
+ ],
+ "stats": {
+  "disc_feedult_posrang_t20": {
+   "window": {
+    "trades": 385,
+    "gross_bps": -6.47,
+    "net_bps": -17.47,
+    "from": "2026-11-15 06:46",
+    "to": "2026-11-17 03:12"
+   },
+   "lifetime": {
+    "trades": 385,
+    "gross_bps": -6.47,
+    "net_bps": -17.47,
+    "from": "2026-11-15 06:46",
+    "to": "2026-11-17 03:12"
+   },
+   "family": "disc_rule"
+  },
+  "swing_mtf_a_g18_17": {
+   "window": {
+    "trades": 373,
+    "gross_bps": -6.48,
+    "net_bps": -17.48,
+    "from": "2026-11-15 01:19",
+    "to": "2026-11-17 03:10"
+   },
+   "lifetime": {
+    "trades": 373,
+    "gross_bps": -6.48,
+    "net_bps": -17.48,
+    "from": "2026-11-15 01:19",
+    "to": "2026-11-17 03:10"
+   },
+   "family": "swing_mtf"
+  },
+  "revert_z_d_g8_4": {
+   "window": {
+    "trades": 230,
+    "gross_bps": -2.56,
+    "net_bps": -13.56,
+    "from": "2026-11-14 09:21",
+    "to": "2026-11-17 02:33"
+   },
+   "lifetime": {
+    "trades": 230,
+    "gross_bps": -2.56,
+    "net_bps": -13.56,
+    "from": "2026-11-14 09:21",
+    "to": "2026-11-17 02:33"
+   },
+   "family": "revert_z"
+  }
+ },
+ "warnings": [
+  "revert_z_d_g8_4: 72h n=230 < 300 (explicit-list exception)"
+ ],
+ "applied": true
+}

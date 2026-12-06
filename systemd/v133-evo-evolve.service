@@ -1,0 +1,52 @@
+[Unit]
+Description=V133 EVO L3 - self-evolution & walk-forward loop (every 2 h)
+After=network-online.target v133-evo-collector.service v133-evo-arena.service
+Wants=network-online.target
+# failure -> alert through the board/Telegram relay (ops/healthcheck.py --unit-failed)
+OnFailure=v133-evo-alert@%n.service
+
+[Service]
+Type=oneshot
+# --- hardening (WP-H1 / audit I6) -------------------------------------------------------------
+User=v133evo
+Group=v133
+UMask=0002
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+ProtectClock=true
+ProtectHostname=true
+RestrictSUIDSGID=true
+RestrictRealtime=true
+RestrictNamespaces=true
+LockPersonality=true
+SystemCallArchitectures=native
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+# code (src/ analysis/ deploy/ ops/ venv/) stays read-only for the service user; only these may be written:
+ReadWritePaths=/opt/v133_evo/db /opt/v133_evo/state /opt/v133_evo/data /opt/v133_evo/logs /opt/v133_evo/reports /opt/v133_evo/cache
+# src/ is not writable -> keep bytecode / JIT caches out of it
+Environment=PYTHONPYCACHEPREFIX=/opt/v133_evo/cache/pyc
+Environment=NUMBA_CACHE_DIR=/opt/v133_evo/cache/numba
+Environment=MPLCONFIGDIR=/opt/v133_evo/cache/mpl
+Environment=HOME=/opt/v133_evo/cache/home
+# OOM killer order: negative = protected (collector/arena), positive = first victim (batch jobs)
+OOMScoreAdjust=800
+WorkingDirectory=/opt/v133_evo/src
+Environment=PYTHONUNBUFFERED=1
+Environment=TZ=Asia/Seoul
+ExecStart=/opt/v133_evo/venv/bin/python /opt/v133_evo/src/evolve.py --hours 12 --children 500 --workers 8
+Nice=10
+IOSchedulingClass=best-effort
+IOSchedulingPriority=6
+MemoryMax=24G
+StandardOutput=append:/opt/v133_evo/logs/evolve.out
+StandardError=append:/opt/v133_evo/logs/evolve.err
+TimeoutStartSec=5400
+# NOT in v133-batch.slice on purpose: its MemoryMax exceeds the 22G slice cap. Timer is disabled; review memory before re-enabling (ops/MEMORY_BUDGET.md).

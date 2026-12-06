@@ -1,0 +1,86 @@
+{
+  "DRAFT_NOTICE": "DRAFT - NOT FROZEN. Written 2026-11-22 by an AI agent (Claude) without access to server data. The human owner reviews it, may change or drop components, fills in owner_review, and runs the freeze ON THE SERVER: MH_TF=4h python -m mh.forward_lane freeze --spec <this file> (dry run), then the same with --apply. Any edit before the freeze is free; after the freeze nothing can be added or edited. See docs/FORWARD_LANE.md.",
+  "spec_version": 1,
+  "draft": true,
+  "created_utc": "2026-11-22T00:00:00Z",
+  "freeze_ms": null,
+  "owner_review": null,
+  "alpha": 0.05,
+  "looks": [
+    {"days": 365, "alpha_share": 0.1},
+    {"days": 730, "alpha_share": 0.9}
+  ],
+  "test": {
+    "id": "fwd_t_v1",
+    "statistic": "min(t_iid, t_nw_bartlett, t_nw_ar1_prewhitened_biascorrected)",
+    "hac_lag": "max(5, ceil(4*(n/100)^(2/9)))",
+    "critical": "student_t(df=max(30, floor(n/4))).ppf(1 - alpha*alpha_share*size_margin/K)",
+    "size_margin": 0.9,
+    "cum_return": "compounded > 0",
+    "btc_corr_max": 0.30,
+    "coverage_min": 0.95,
+    "grace_days": 3,
+    "unit": "UTC-day net return of the bundle"
+  },
+  "panel_version": null,
+  "cost_version": null,
+  "markers": null,
+  "hypotheses": [
+    {
+      "id": "B1",
+      "lane": "4h",
+      "combine": "equal_weight",
+      "description": "Equal-weight bundle of four small, dollar-neutral, cross-sectional books on the 4h panel (top-50 liquid USDT perps, quintile long/short q=0.2, rebalance every 72 h, no smoothing, no vol targeting, no regime gate). Bundle daily net return = sum of 0.25 x each component's daily net return; each component is capped at gross 1, so the bundle's gross is <= 1. Null: the bundle's expected daily net return (after the backtest's full cost model) is <= 0.",
+      "grounds": "Each component has an economic or published reason that predates this file, and none is a search output. Their past in-house numbers count for nothing here: the only evidence this lane accepts is post-freeze daily net returns. One bundle instead of four hypotheses keeps K=1, so the whole alpha=0.05 goes to a single test (power table in docs/FORWARD_LANE.md).",
+      "components": [
+        {
+          "id": "xs_funding_carry",
+          "weight": 0.25,
+          "grounds": "Long low-funding / short high-funding perps, signal = minus the 7-day mean of settled funding (fund_42 on 4h bars = 42 bars = 7 days, signal-side funding fund_sig). Funding is a direct cash flow paid by crowded longs; BIS Working Paper 1087 'Crypto Carry' documents a persistent futures basis; the only in-house genome ever promoted (3eb4e4a5, reports/mh_latest_v2_1h.json) is a funding-rank book. Caveat: carry compressed in 2024-25 (Borri et al. 2025). Note: the cross-sectional book holds no spot leg, so it is exposed to the price moves of the shorted crowded names (squeeze risk), unlike the delta-neutral carry kind.",
+          "genome": {
+            "kind": "gp",
+            "expr": ["neg", ["f", "fund_42"]],
+            "book": {"rebal": 18, "q": 0.2, "wmode": "quant", "neutral": "dollar", "invvol": false, "smooth": 0.0, "univ": 50, "vt": false, "gate": null, "gate_q": 0.75, "phase": 0}
+          }
+        },
+        {
+          "id": "xs_momentum_2w",
+          "weight": 0.25,
+          "grounds": "Long high / short low 14-day log return (ret_84 on 4h bars = 84 bars = 14 days). 2-week cross-sectional momentum, quintile spread about +2.1 %/week with t 3.70 after 2020, gross of costs (Borri, Liu, Tsyvinski, Wu 2025, arXiv 2510.14435); momentum is stronger among large coins (Liu, Tsyvinski, Wu, Journal of Finance 2022), hence the top-50 universe. Caveat: those numbers are gross; this lane judges net of the full cost model.",
+          "genome": {
+            "kind": "gp",
+            "expr": ["f", "ret_84"],
+            "book": {"rebal": 18, "q": 0.2, "wmode": "quant", "neutral": "dollar", "invvol": false, "smooth": 0.0, "univ": 50, "vt": false, "gate": null, "gate_q": 0.75, "phase": 0}
+          }
+        },
+        {
+          "id": "funding_rank_lineage",
+          "weight": 0.25,
+          "grounds": "Forward-only test of the in-house funding-rank lineage. Simplified from promoted genome 3eb4e4a577c581e0 (1h lane, reports/mh_latest_v2_1h.json). Multiplying out its nested lin weights, the stored expr is roughly 0.31 neg(rank(fund_last)) + 0.30 neg(ssqrt(fund_3)) + 0.20 fund_180 + 0.14 ts_std24(z(prem)) + 0.04 neg(rank(fund_18)) (signs as stored: fund_180 positive, the short-horizon funding terms negative). Kept, with about the same proportions among the three largest terms: 0.4 x z(neg(rank(fund_last))) + 0.6 x z(0.6 z(neg(fund_3)) + 0.4 z(fund_180)), i.e. about 0.40 / 0.36 / 0.24, 8 nodes, depth 4. Revision 2026-11-22 (WP-N, search-space cap MAX_DEPTH 4 / MAX_NODES 12): the first draft wrapped fund_3 in ssqrt (9 nodes, depth 5 > 4); the ssqrt was dropped and nothing else changed. ssqrt is monotone, so the cross-sectional order of the fund_3 term is unchanged; only its z-scored magnitudes differ (without ssqrt the names with extreme short-horizon funding have more influence on the combined score; the book is still quantile-weighted). Dropped: ts_std24(z(prem)) (about 14 % of the source signal) and neg(rank(fund_18)) (about 4 %), and the original book (calm gate, vol target, beta neutral, smoothing 0.85, univ 150) - this component uses the common book of the bundle, so it shares only the signal with 3eb4e4a5. The terminals are horizon-defined (fund_3 = 12 hours, fund_180 = 30 days on every lane), so the translation to 4h keeps their meaning. Its past numbers (selection SR 3.49, holdout 1.89 on a holdout read hundreds of times) count for nothing here.",
+          "genome": {
+            "kind": "gp",
+            "expr": ["lin", 0.4, ["neg", ["rank", ["f", "fund_last"]]], ["lin", 0.6, ["neg", ["f", "fund_3"]], ["f", "fund_180"]]],
+            "book": {"rebal": 18, "q": 0.2, "wmode": "quant", "neutral": "dollar", "invvol": false, "smooth": 0.0, "univ": 50, "vt": false, "gate": null, "gate_q": 0.75, "phase": 0}
+          }
+        },
+        {
+          "id": "size_illiq_1d_lineage",
+          "weight": 0.25,
+          "grounds": "Low-node version of the 1d range / amihud / size lineage (reports/mh_latest_1d.md and mh_latest_v2_1d.md, e.g. a1856c55c53bc0de: add(lin(range_42, ssqrt(size)), max(amihud, ...)), q 0.1, 72 h rebalance): long high 7-day average log(high/low) and high Amihud illiquidity, 0.5 x z(range_42) + 0.5 x z(amihud), 3 nodes. The small positive size term of the lineage is dropped. Restricted to the top-50 universe so it cannot load on illiquid names. Translation caveat: on 4h bars amihud is computed from 4h returns and 4h turnover (7-day mean), on the 1d lane from daily bars - same concept, not the same number. Risk to check on the server before the freeze: long high-range names in a dollar-neutral book is a high-beta tilt, which can push the bundle's BTC correlation toward the 0.30 limit.",
+          "genome": {
+            "kind": "gp",
+            "expr": ["lin", 0.5, ["f", "range_42"], ["f", "amihud"]],
+            "book": {"rebal": 18, "q": 0.2, "wmode": "quant", "neutral": "dollar", "invvol": false, "smooth": 0.0, "univ": 50, "vt": false, "gate": null, "gate_q": 0.75, "phase": 0}
+          }
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "Rejected before drafting: xs_lowvol_resid (low residual volatility). The published sign of the low-volatility effect in crypto is unstable across samples, so there is no direction to pre-register.",
+    "xs_funding_carry and funding_rank_lineage both short names with high recent funding (7-day mean vs last rate / 12-hour mean, the lineage also leans long on high 30-day funding). Their returns may overlap; how much is unmeasured - the synthetic wiring check cannot tell. Measure it on the server before the freeze and drop one if they are close substitutes.",
+    "Real pairwise correlations of the component daily net returns, the bundle's BTC correlation and its turnover can only be measured on the server. Measuring them on historical (pre-freeze) data before the freeze is allowed and does not touch the test: the test data is the data after freeze_ms, which does not exist yet.",
+    "rebal 18 bars = 72 h on the 4h lane; phase 0 rebalances on bars whose absolute bar number is a multiple of 18. univ 50 <= lane universe 150. All four components use V1 terminals only (MH_TERMS=V1).",
+    "A PASS means 'eligible for stage 3->4 review by the human owner' (docs/PROMOTION_TO_LIVE_DESIGN.md); it triggers nothing automatically."
+  ]
+}

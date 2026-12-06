@@ -1,0 +1,19 @@
+[Unit]
+Description=V133 EVO L3 - self-evolution & walk-forward loop (every 2 h)
+After=network-online.target v133-evo-collector.service v133-evo-arena.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=root
+WorkingDirectory=/opt/v133_evo/src
+Environment=PYTHONUNBUFFERED=1
+Environment=TZ=Asia/Seoul
+ExecStart=/opt/v133_evo/venv/bin/python /opt/v133_evo/src/evolve.py --hours 12 --children 500 --workers 8
+Nice=10
+IOSchedulingClass=best-effort
+IOSchedulingPriority=6
+MemoryMax=24G
+StandardOutput=append:/opt/v133_evo/logs/evolve.out
+StandardError=append:/opt/v133_evo/logs/evolve.err
+TimeoutStartSec=5400

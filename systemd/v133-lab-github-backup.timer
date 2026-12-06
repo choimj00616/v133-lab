@@ -1,0 +1,13 @@
+[Unit]
+Description=v133_lab off-box GitHub backup, daily 04:00 KST (ledger + forward-record chain)
+Documentation=file:/opt/v133_lab/repo/ops/github_backup.sh
+
+[Timer]
+OnCalendar=*-*-* 04:00:00 Asia/Seoul
+Persistent=true
+RandomizedDelaySec=300
+AccuracySec=1m
+Unit=v133-lab-github-backup.service
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,62 @@
+[Unit]
+Description=V133 EVO mh - 1 h kline refresh for every crypto perp (kline_60, public klines only; 6x/day off the :07/:12 paper, :10/:40 rr, :50 null-bench slots)
+Documentation=file:///opt/v133_evo/reports/5tf_stage1_report.md
+After=network-online.target
+Wants=network-online.target
+# failure -> alert through the board/Telegram relay (ops/healthcheck.py --unit-failed)
+OnFailure=v133-evo-alert@%n.service
+
+[Service]
+Type=oneshot
+# --- hardening (WP-H1 / audit I6) -------------------------------------------------------------
+User=v133evo
+Group=v133
+UMask=0002
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+ProtectClock=true
+ProtectHostname=true
+RestrictSUIDSGID=true
+RestrictRealtime=true
+RestrictNamespaces=true
+LockPersonality=true
+SystemCallArchitectures=native
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+# code (src/ analysis/ deploy/ ops/ venv/) stays read-only for the service user; only these may be written:
+ReadWritePaths=/opt/v133_evo/db /opt/v133_evo/state /opt/v133_evo/data /opt/v133_evo/logs /opt/v133_evo/reports /opt/v133_evo/cache
+# src/ is not writable -> keep bytecode / JIT caches out of it
+Environment=PYTHONPYCACHEPREFIX=/opt/v133_evo/cache/pyc
+Environment=NUMBA_CACHE_DIR=/opt/v133_evo/cache/numba
+Environment=MPLCONFIGDIR=/opt/v133_evo/cache/mpl
+Environment=HOME=/opt/v133_evo/cache/home
+# OOM killer order: negative = protected (collector/arena), positive = first victim (batch jobs)
+OOMScoreAdjust=400
+WorkingDirectory=/opt/v133_evo/src
+Environment=PYTHONUNBUFFERED=1
+Environment=TZ=Asia/Seoul
+# own status file: the daily 04:50 histfetch keeps state/histfetch_status.json untouched
+Environment=MH_STATE_DIR=/opt/v133_evo/state/kline_refresh
+# .tmp 동시 쓰기 회피: kline_60 을 같은 파일로 쓰는 유닛이 하나라도 돌고 있으면 이번 회차는 건너뛴다.
+# paper@4h 가 kline_60 을 refresh 하므로 반드시 포함(2026-11-19 Opus 리뷰 #5), paper@1h·@1d·histfetch·5tf·
+# V2 paper@4h 도 포함한다(V2 는 --skip-refresh 라 지금은 쓰지 않지만 나중에 바뀌어도 안전하게).
+# `systemctl is-active` 는 **activating 에도 rc=3** 을 주므로 `! is-active` 가드가 슬롯 진행 중에 열렸다
+# (2026-11-19 21:13 Opus 실측). 그래서 ActiveState 를 직접 읽어 inactive|failed 만 허용한다.
+# 유닛이 없으면 ActiveState 가 빈 문자열이므로 inactive 로 본다(존재하지 않는 이름은 무해).
+ExecCondition=/bin/sh -c 'for u in v133-evo-mh-paper@4h.service v133-evo-mh-paper@1h.service v133-evo-mh-paper@1d.service v133-evo-mh-paper-v2@4h.service v133-evo-mh-histfetch.service v133-evo-mh-histfetch-5tf.service; do s=$(systemctl show -p ActiveState --value "$u" 2>/dev/null); [ -z "$s" ] && s=inactive; case "$s" in inactive|failed) ;; *) echo "skip: $u=$s"; exit 1;; esac; done; exit 0'
+ExecStart=/opt/v133_evo/venv/bin/python -m mh.histfetch --kinds kline --no-refresh --workers 8
+Nice=15
+CPUWeight=50
+MemoryMax=6G
+# 실측 24초(516종목).  280초 상한: :02 에 시작해도 :07 paper·:10 rr 앞에서 반드시 끝난다.
+TimeoutStartSec=280
+StandardOutput=append:/opt/v133_evo/logs/histfetch_kline.out
+StandardError=append:/opt/v133_evo/logs/histfetch_kline.err
+Slice=v133-batch.slice
